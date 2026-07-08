@@ -50,3 +50,7 @@ RUN_LOG="$LOG_DIR/run-$STAMP.log"
 ls -1t "$LOG_DIR"/run-*.log 2>/dev/null | tail -n +31 | xargs -I{} rm -f {} 2>/dev/null || true
 
 echo "[nightly] complete — log: $RUN_LOG"
+
+# Run-summary email (report-only, never fails the run).
+/Users/michael/.local/bin/resend-notify.sh \
+  "stripe-stablecoin nightly — $STAMP" "$RUN_LOG" || true
