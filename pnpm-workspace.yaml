@@ -2,6 +2,9 @@ allowBuilds:
   sharp: set this to true or false
   unrs-resolver: set this to true or false
 enablePrePostScripts: true
+overrides:
+  # GHSA-qx2v-qp2m-jg93 — next pins postcss 8.4.31 exactly; force the patched line.
+  postcss@<8.5.10: ^8.5.15
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
