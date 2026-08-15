@@ -7,10 +7,10 @@ mechanical dev work. Three layers.
 
 Run automatically while you work in Claude Code:
 
-| Event | Script | Does |
-| --- | --- | --- |
-| `PostToolUse` (Write/Edit) | `scripts/hooks/post-edit.sh` | prettier → eslint --fix → incremental tsc on the edited file |
-| `Stop` (session end) | `scripts/hooks/stop-verify.sh` | typecheck + `vitest run`, fails loudly if red |
+| Event                      | Script                         | Does                                                         |
+| -------------------------- | ------------------------------ | ------------------------------------------------------------ |
+| `PostToolUse` (Write/Edit) | `scripts/hooks/post-edit.sh`   | prettier → eslint --fix → incremental tsc on the edited file |
+| `Stop` (session end)       | `scripts/hooks/stop-verify.sh` | typecheck + `vitest run`, fails loudly if red                |
 
 Hooks are timeout-capped so a stuck `tsc` gets reaped instead of piling up.
 

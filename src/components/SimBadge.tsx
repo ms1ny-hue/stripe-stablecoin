@@ -15,7 +15,12 @@ export function SimBadge({ className = "" }: { className?: string }) {
     >
       <span
         aria-hidden
-        style={{ width: 5, height: 5, borderRadius: "50%", background: "var(--warn)" }}
+        style={{
+          width: 5,
+          height: 5,
+          borderRadius: "50%",
+          background: "var(--warn)",
+        }}
       />
       Test mode
     </span>

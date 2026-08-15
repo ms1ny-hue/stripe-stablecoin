@@ -75,7 +75,8 @@ export function PayoutConsole() {
     };
   }, []);
 
-  const fxRate = dest.currency === "USDC" ? undefined : live?.rates[dest.currency];
+  const fxRate =
+    dest.currency === "USDC" ? undefined : live?.rates[dest.currency];
 
   const quote = useMemo(
     () =>
@@ -114,7 +115,10 @@ export function PayoutConsole() {
     try {
       const res = await fetch("/api/payout", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          "idempotency-key": `payout:${crypto.randomUUID()}`,
+        },
         body: JSON.stringify({
           amountUsd: amount.toFixed(2),
           platformFeeBps,
@@ -150,78 +154,217 @@ export function PayoutConsole() {
           }}
         >
           <Field label="Payout amount" hint="What the platform sends">
-            <div className="num" style={{ fontSize: "1.9rem", color: "var(--text)" }}>
+            <div
+              className="num"
+              style={{ fontSize: "1.9rem", color: "var(--text)" }}
+            >
               <span style={{ color: "var(--text-3)" }}>$</span>
               {displayFrom(quote.gross)}
             </div>
-            <Range min={50} max={25000} step={50} value={amount} onChange={(v) => { reset(); setAmount(v); }} label="Payout amount" />
+            <Range
+              min={50}
+              max={25000}
+              step={50}
+              value={amount}
+              onChange={(v) => {
+                reset();
+                setAmount(v);
+              }}
+              label="Payout amount"
+            />
           </Field>
 
           <Field label="Destination" hint="Where the seller is paid">
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {DESTINATIONS.map((d) => (
-                <button key={d.code} onClick={() => { reset(); setDest(d); }} style={chip(d.code === dest.code)} className="ring">
+                <button
+                  key={d.code}
+                  onClick={() => {
+                    reset();
+                    setDest(d);
+                  }}
+                  style={chip(d.code === dest.code)}
+                  className="ring"
+                >
                   {d.label}
-                  <span className="num" style={{ opacity: 0.55, marginLeft: 6, fontSize: "0.72rem" }}>{d.currency}</span>
+                  <span
+                    className="num"
+                    style={{
+                      opacity: 0.55,
+                      marginLeft: 6,
+                      fontSize: "0.72rem",
+                    }}
+                  >
+                    {d.currency}
+                  </span>
                 </button>
               ))}
             </div>
           </Field>
 
-          <Field label={`Platform fee · ${(platformFeeBps / 100).toFixed(2)}%`} hint="Your take rate, the revenue line">
-            <Range min={0} max={300} step={5} value={platformFeeBps} onChange={(v) => { reset(); setPlatformFeeBps(v); }} label="Platform fee bps" />
+          <Field
+            label={`Platform fee · ${(platformFeeBps / 100).toFixed(2)}%`}
+            hint="Your take rate, the revenue line"
+          >
+            <Range
+              min={0}
+              max={300}
+              step={5}
+              value={platformFeeBps}
+              onChange={(v) => {
+                reset();
+                setPlatformFeeBps(v);
+              }}
+              label="Platform fee bps"
+            />
           </Field>
 
           {!isUsdc && (
-            <Field label={`FX spread · ${(fxSpreadBps / 100).toFixed(2)}%`} hint="Spread on local-currency delivery">
-              <Range min={0} max={250} step={5} value={fxSpreadBps} onChange={(v) => { reset(); setFxSpreadBps(v); }} label="FX spread bps" />
+            <Field
+              label={`FX spread · ${(fxSpreadBps / 100).toFixed(2)}%`}
+              hint="Spread on local-currency delivery"
+            >
+              <Range
+                min={0}
+                max={250}
+                step={5}
+                value={fxSpreadBps}
+                onChange={(v) => {
+                  reset();
+                  setFxSpreadBps(v);
+                }}
+                label="FX spread bps"
+              />
             </Field>
           )}
 
           <Field label="Rail" hint="Instant draws the prefunded USDC float">
             <div style={{ display: "flex", gap: 6 }}>
-              <button onClick={() => { reset(); setInstant(true); }} style={chip(instant)} className="ring">Instant</button>
-              <button onClick={() => { reset(); setInstant(false); }} style={chip(!instant)} className="ring">Batched</button>
+              <button
+                onClick={() => {
+                  reset();
+                  setInstant(true);
+                }}
+                style={chip(instant)}
+                className="ring"
+              >
+                Instant
+              </button>
+              <button
+                onClick={() => {
+                  reset();
+                  setInstant(false);
+                }}
+                style={chip(!instant)}
+                className="ring"
+              >
+                Batched
+              </button>
             </div>
           </Field>
         </section>
 
         {/* ---- quote + settle ---- */}
-        <section style={{ display: "grid", gap: "1.1rem", padding: "clamp(1.25rem,3vw,1.9rem)", alignContent: "start" }}>
-          <div style={{ borderLeft: "2px solid var(--iris)", paddingLeft: "1rem" }}>
+        <section
+          style={{
+            display: "grid",
+            gap: "1.1rem",
+            padding: "clamp(1.25rem,3vw,1.9rem)",
+            alignContent: "start",
+          }}
+        >
+          <div
+            style={{ borderLeft: "2px solid var(--iris)", paddingLeft: "1rem" }}
+          >
             <div className="label">Seller receives</div>
-            <div className="num" style={{ fontSize: "2.2rem", marginTop: 4, color: "var(--text)" }}>
+            <div
+              className="num"
+              style={{ fontSize: "2.2rem", marginTop: 4, color: "var(--text)" }}
+            >
               <Tween
                 value={Number(quote.net.baseUnits) / 1e6}
-                format={(n) => n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                format={(n) =>
+                  n.toLocaleString(undefined, {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })
+                }
               />
-              <span style={{ fontSize: "0.95rem", color: "var(--text-3)", marginLeft: 8 }}>USDC</span>
+              <span
+                style={{
+                  fontSize: "0.95rem",
+                  color: "var(--text-3)",
+                  marginLeft: 8,
+                }}
+              >
+                USDC
+              </span>
             </div>
             {quote.localAmount && (
-              <div className="num" style={{ color: "var(--text-2)", fontSize: "0.95rem", marginTop: 2 }}>
-                ≈ {quote.localAmount.value.toLocaleString(undefined, { maximumFractionDigits: 0 })} {quote.localAmount.currency}
-                <span style={{ color: "var(--text-3)", marginLeft: 6, fontSize: "0.72rem" }}>at live mid-market</span>
+              <div
+                className="num"
+                style={{
+                  color: "var(--text-2)",
+                  fontSize: "0.95rem",
+                  marginTop: 2,
+                }}
+              >
+                ≈{" "}
+                {quote.localAmount.value.toLocaleString(undefined, {
+                  maximumFractionDigits: 0,
+                })}{" "}
+                {quote.localAmount.currency}
+                <span
+                  style={{
+                    color: "var(--text-3)",
+                    marginLeft: 6,
+                    fontSize: "0.72rem",
+                  }}
+                >
+                  at live mid-market
+                </span>
               </div>
             )}
           </div>
 
           <Itemize quote={quote} live={!!live} />
 
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid var(--line)", paddingTop: "0.9rem" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              borderTop: "1px solid var(--line)",
+              paddingTop: "0.9rem",
+            }}
+          >
             <div style={{ fontSize: "0.8rem", color: "var(--text-2)" }}>
               vs {comparison.label}{" "}
-              <span className="num" style={{ color: "var(--pos)" }}>{comparison.fasterBy} faster</span>
+              <span className="num" style={{ color: "var(--pos)" }}>
+                {comparison.fasterBy} faster
+              </span>
             </div>
             {result ? (
-              <button onClick={reset} style={btn(false)} className="ring">New payout</button>
+              <button onClick={reset} style={btn(false)} className="ring">
+                New payout
+              </button>
             ) : (
-              <button onClick={onSettle} disabled={settling} style={btn(true)} className="ring">
+              <button
+                onClick={onSettle}
+                disabled={settling}
+                style={btn(true)}
+                className="ring"
+              >
                 {settling ? "Creating…" : "Create in Stripe →"}
               </button>
             )}
           </div>
 
-          {error && <div role="alert" style={errBox}>{error}</div>}
+          {error && (
+            <div role="alert" style={errBox}>
+              {error}
+            </div>
+          )}
           {result && <ResultCard result={result} currency={dest.currency} />}
         </section>
       </div>
@@ -236,49 +379,127 @@ export function PayoutConsole() {
 
 /* ---- subcomponents ---- */
 
-function Itemize({ quote, live }: { quote: ReturnType<typeof quotePayout>; live: boolean }) {
+function Itemize({
+  quote,
+  live,
+}: {
+  quote: ReturnType<typeof quotePayout>;
+  live: boolean;
+}) {
   const rows: Array<[string, string, string?]> = [
     ["USD in", `$${displayFrom(quote.gross)}`],
-    ["Settled to USDC", `${displayFrom(quote.settledUsdc)}`, live ? `peg ${quote.pegUsd.toFixed(4)}` : undefined],
+    [
+      "Settled to USDC",
+      `${displayFrom(quote.settledUsdc)}`,
+      live ? `peg ${quote.pegUsd.toFixed(4)}` : undefined,
+    ],
     ["Platform fee", `−${displayFrom(quote.platformFee)}`],
   ];
-  if (quote.fxSpread.baseUnits > 0n) rows.push(["FX spread", `−${displayFrom(quote.fxSpread)}`]);
+  if (quote.fxSpread.baseUnits > 0n)
+    rows.push(["FX spread", `−${displayFrom(quote.fxSpread)}`]);
   const networkUsd = Number(quote.networkFee.baseUnits) / 1e6;
-  const networkStr = networkUsd < 0.01 ? `−${networkUsd.toFixed(4)}` : `−${displayFrom(quote.networkFee)}`;
+  const networkStr =
+    networkUsd < 0.01
+      ? `−${networkUsd.toFixed(4)}`
+      : `−${displayFrom(quote.networkFee)}`;
   rows.push(["Network fee", networkStr, live ? "live gas" : undefined]);
 
   return (
     <dl style={{ margin: 0 }}>
       {rows.map(([k, v, note]) => (
-        <div key={k} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "0.45rem 0", borderBottom: "1px solid var(--line)", fontSize: "0.85rem" }}>
+        <div
+          key={k}
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "baseline",
+            padding: "0.45rem 0",
+            borderBottom: "1px solid var(--line)",
+            fontSize: "0.85rem",
+          }}
+        >
           <dt style={{ color: "var(--text-2)" }}>
             {k}
-            {note && <span className="label" style={{ marginLeft: 8, color: "var(--text-3)" }}>{note}</span>}
+            {note && (
+              <span
+                className="label"
+                style={{ marginLeft: 8, color: "var(--text-3)" }}
+              >
+                {note}
+              </span>
+            )}
           </dt>
-          <dd className="num" style={{ margin: 0, color: "var(--text)" }}>{v}</dd>
+          <dd className="num" style={{ margin: 0, color: "var(--text)" }}>
+            {v}
+          </dd>
         </div>
       ))}
-      <div style={{ display: "flex", justifyContent: "space-between", paddingTop: "0.6rem", fontSize: "0.85rem" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          paddingTop: "0.6rem",
+          fontSize: "0.85rem",
+        }}
+      >
         <dt style={{ color: "var(--text-2)" }}>All-in cost</dt>
-        <dd className="num" style={{ margin: 0, color: "var(--iris-bright)" }}>{(quote.effectiveCostBps / 100).toFixed(2)}%</dd>
+        <dd className="num" style={{ margin: 0, color: "var(--iris-bright)" }}>
+          {(quote.effectiveCostBps / 100).toFixed(2)}%
+        </dd>
       </div>
     </dl>
   );
 }
 
-function ResultCard({ result, currency }: { result: PayoutResult; currency: string }) {
+function ResultCard({
+  result,
+  currency,
+}: {
+  result: PayoutResult;
+  currency: string;
+}) {
   const s = result.stripe;
   return (
-    <div className="rise" style={{ border: "1px solid var(--line-2)", borderRadius: 10, padding: "0.9rem 1rem", background: "var(--bg-2)" }}>
-      <div className="label" style={{ color: "var(--pos)" }}>● Stripe object created · test mode</div>
-      <div style={{ display: "grid", gap: 5, marginTop: 8, fontSize: "0.8rem" }}>
+    <div
+      className="rise"
+      style={{
+        border: "1px solid var(--line-2)",
+        borderRadius: 10,
+        padding: "0.9rem 1rem",
+        background: "var(--bg-2)",
+      }}
+    >
+      <div className="label" style={{ color: "var(--pos)" }}>
+        ● Stripe object created · test mode
+      </div>
+      <div
+        style={{ display: "grid", gap: 5, marginTop: 8, fontSize: "0.8rem" }}
+      >
         <Row k="PaymentIntent" v={s.id} mono />
         <Row k="Status" v={s.status} mono />
-        <Row k="Amount" v={`${(s.amount / 100).toFixed(2)} ${s.currency.toUpperCase()}`} mono />
+        <Row
+          k="Amount"
+          v={`${(s.amount / 100).toFixed(2)} ${s.currency.toUpperCase()}`}
+          mono
+        />
         <Row k="USDC peg used" v={result.market.usdcUsd.toFixed(4)} mono />
-        <Row k="Net to seller" v={`${result.quote.net} USDC → ${currency}`} mono />
+        <Row
+          k="Net to seller"
+          v={`${result.quote.net} USDC → ${currency}`}
+          mono
+        />
       </div>
-      <a href={s.dashboardUrl} target="_blank" rel="noreferrer" style={{ display: "inline-block", marginTop: 9, fontSize: "0.78rem", color: "var(--iris-bright)" }}>
+      <a
+        href={s.dashboardUrl}
+        target="_blank"
+        rel="noreferrer"
+        style={{
+          display: "inline-block",
+          marginTop: 9,
+          fontSize: "0.78rem",
+          color: "var(--iris-bright)",
+        }}
+      >
         View in Stripe Dashboard →
       </a>
     </div>
@@ -289,29 +510,92 @@ function Row({ k, v, mono }: { k: string; v: string; mono?: boolean }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
       <span style={{ color: "var(--text-3)" }}>{k}</span>
-      <span className={mono ? "num" : ""} style={{ color: "var(--text-2)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{v}</span>
+      <span
+        className={mono ? "num" : ""}
+        style={{
+          color: "var(--text-2)",
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+        }}
+      >
+        {v}
+      </span>
     </div>
   );
 }
 
-function Field({ label, hint, children }: { label: string; hint: string; children: React.ReactNode }) {
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint: string;
+  children: React.ReactNode;
+}) {
   return (
     <div style={{ display: "grid", gap: 9 }}>
       <div>
-        <div className="label" style={{ color: "var(--text-2)" }}>{label}</div>
-        <div style={{ fontSize: "0.74rem", color: "var(--text-3)", marginTop: 2 }}>{hint}</div>
+        <div className="label" style={{ color: "var(--text-2)" }}>
+          {label}
+        </div>
+        <div
+          style={{ fontSize: "0.74rem", color: "var(--text-3)", marginTop: 2 }}
+        >
+          {hint}
+        </div>
       </div>
       {children}
     </div>
   );
 }
 
-function Range({ min, max, step, value, onChange, label }: { min: number; max: number; step: number; value: number; onChange: (v: number) => void; label: string }) {
+function Range({
+  min,
+  max,
+  step,
+  value,
+  onChange,
+  label,
+}: {
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+  onChange: (v: number) => void;
+  label: string;
+}) {
   const pct = Math.max(0, Math.min(100, ((value - min) / (max - min)) * 100));
   return (
-    <div style={{ position: "relative", height: 18, display: "flex", alignItems: "center" }}>
-      <div style={{ position: "absolute", left: 0, right: 0, height: 4, borderRadius: 99, background: "var(--line-2)" }} />
-      <div style={{ position: "absolute", left: 0, width: `${pct}%`, height: 4, borderRadius: 99, background: "var(--iris)" }} />
+    <div
+      style={{
+        position: "relative",
+        height: 18,
+        display: "flex",
+        alignItems: "center",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          height: 4,
+          borderRadius: 99,
+          background: "var(--line-2)",
+        }}
+      />
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          width: `${pct}%`,
+          height: 4,
+          borderRadius: 99,
+          background: "var(--iris)",
+        }}
+      />
       <div
         style={{
           position: "absolute",
@@ -335,7 +619,15 @@ function Range({ min, max, step, value, onChange, label }: { min: number; max: n
         onChange={(e) => onChange(Number(e.target.value))}
         aria-label={label}
         className="ring"
-        style={{ position: "absolute", inset: 0, width: "100%", height: "100%", margin: 0, opacity: 0, cursor: "pointer" }}
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          margin: 0,
+          opacity: 0,
+          cursor: "pointer",
+        }}
       />
     </div>
   );
@@ -346,7 +638,9 @@ function displayFrom(m: { baseUnits: bigint; asset: "USD" | "USDC" }): string {
   const divisor = 10n ** BigInt(decimals);
   const neg = m.baseUnits < 0n;
   const abs = neg ? -m.baseUnits : m.baseUnits;
-  const whole = (abs / divisor).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const whole = (abs / divisor)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   const frac = (abs % divisor).toString().padStart(decimals, "0").slice(0, 2);
   return `${neg ? "−" : ""}${whole}.${frac}`;
 }

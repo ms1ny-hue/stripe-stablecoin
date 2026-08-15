@@ -18,8 +18,22 @@ export function getStripe(): Stripe {
       "STRIPE_SECRET_KEY is not set. Add a test-mode key to the environment.",
     );
   }
+  if (key.startsWith("sk_live_")) {
+    throw new Error(
+      "Live Stripe keys are disabled. Use a sandbox or test key.",
+    );
+  }
   if (!client) client = new Stripe(key);
   return client;
+}
+
+export function providerAccountId(providerId: string): string | undefined {
+  const keyByProvider: Readonly<Record<string, string | undefined>> = {
+    atlas: process.env.STRIPE_PROVIDER_ATLAS_ACCOUNT_ID,
+    norte: process.env.STRIPE_PROVIDER_NORTE_ACCOUNT_ID,
+    quanta: process.env.STRIPE_PROVIDER_QUANTA_ACCOUNT_ID,
+  };
+  return keyByProvider[providerId];
 }
 
 /** True only for live keys; this project expects test mode. */

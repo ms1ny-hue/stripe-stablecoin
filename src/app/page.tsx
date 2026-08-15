@@ -1,189 +1,263 @@
+import {
+  ArrowRight,
+  Braces,
+  CircleDollarSign,
+  Fingerprint,
+  Network,
+  Route,
+  ShieldCheck,
+  Sparkles,
+  TimerReset,
+  WalletCards,
+} from "lucide-react";
 import Link from "next/link";
-import { SiteHeader, SiteFooter } from "@/components/SiteChrome";
+import { Button } from "@/components/ui/button";
 import { MarketTicker } from "@/components/MarketTicker";
-import { CostChart } from "@/components/CostChart";
 import { Reveal } from "@/components/motion";
+import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { StripeSandboxConsole } from "@/components/StripeSandboxConsole";
+
+const valueProps = [
+  {
+    icon: Sparkles,
+    number: "01",
+    title: "State the outcome",
+    body: "Choose buyer funding and supplier delivery. The routing mesh absorbs every intermediary decision.",
+  },
+  {
+    icon: Network,
+    number: "02",
+    title: "Compete every route",
+    body: "Policy scores eligible providers across total cost, delivery SLA, reliability, and supported rails.",
+  },
+  {
+    icon: Fingerprint,
+    number: "03",
+    title: "Prove every state",
+    body: "Immutable snapshots, explicit transitions, and replay-safe references create an audit-grade receipt.",
+  },
+];
 
 export default function Home() {
   return (
     <>
       <SiteHeader />
-      <main>
-        <Hero />
-        <TickerBand />
-        <Features />
-        <HowItWorks />
-        <Close />
+      <main id="main-content">
+        <section className="shell router-hero nexus-hero">
+          <div>
+            <Reveal>
+              <div className="hero-kicker">
+                <span className="live-dot" aria-hidden="true" />{" "}
+                Stripe-connected settlement operating system · US → Mexico
+              </div>
+            </Reveal>
+            <Reveal delay={60}>
+              <h1 className="display">
+                One outcome.
+                <br />
+                <span className="gradient-text">Every viable rail.</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={120}>
+              <p className="lead">
+                Turn a cross-border supplier invoice into one guaranteed
+                outcome—automatically optimized across ACH, USDC, MXN, cost, and
+                settlement speed.
+              </p>
+            </Reveal>
+            <Reveal delay={180}>
+              <div className="hero-actions">
+                <Button asChild className="nexus-button hero-primary" size="lg">
+                  <Link href="/settlements/new">
+                    <Route aria-hidden="true" /> Route an invoice{" "}
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="hero-secondary"
+                  size="lg"
+                >
+                  <Link href="/developers">
+                    <Braces aria-hidden="true" /> Inspect architecture
+                  </Link>
+                </Button>
+              </div>
+            </Reveal>
+            <Reveal delay={220}>
+              <div className="hero-proof">
+                <span>
+                  <strong className="num">&lt; 100</strong>
+                  <small>basis points</small>
+                </span>
+                <i />
+                <span>
+                  <strong className="num">&lt; 60s</strong>
+                  <small>target SLA</small>
+                </span>
+                <i />
+                <span>
+                  <strong className="num">99.5%+</strong>
+                  <small>route reliability</small>
+                </span>
+              </div>
+            </Reveal>
+          </div>
+          <Reveal delay={160}>
+            <NexusMap />
+          </Reveal>
+        </section>
+
+        <section className="shell ticker-band">
+          <MarketTicker />
+        </section>
+
+        <section className="shell home-stripe-section">
+          <div className="home-stripe-copy">
+            <div className="principal-icon">
+              <CircleDollarSign aria-hidden="true" />
+            </div>
+            <div>
+              <p className="label accent-label">Stripe Control Plane</p>
+              <h2>Sandbox evidence—not architecture theater.</h2>
+              <p>
+                Inspect the authenticated product, recurring price, buyer,
+                PaymentIntent, Checkout Session, balance, and readiness state
+                behind the integration.
+              </p>
+            </div>
+          </div>
+          <StripeSandboxConsole compact />
+        </section>
+
+        <section className="shell value-grid nexus-value-grid">
+          {valueProps.map(({ icon: Icon, number, title, body }, index) => (
+            <Reveal delay={index * 70} key={title}>
+              <article className="card nexus-card value-card card-hover">
+                <div className="value-icon">
+                  <Icon aria-hidden="true" />
+                </div>
+                <span className="num">{number}</span>
+                <h2>{title}</h2>
+                <p>{body}</p>
+                <span className="value-line" aria-hidden="true" />
+              </article>
+            </Reveal>
+          ))}
+        </section>
+
+        <section className="shell principal-section">
+          <Reveal>
+            <div className="card nexus-card principal-card-new">
+              <div className="principal-icon">
+                <ShieldCheck aria-hidden="true" />
+              </div>
+              <div>
+                <p className="label accent-label">Regulatory Architecture</p>
+                <h2>
+                  The provider is principal.
+                  <br />
+                  <span className="gradient-text">
+                    The platform is intelligence.
+                  </span>
+                </h2>
+              </div>
+              <p>
+                A selected licensed payment or FX provider receives funds,
+                executes delivery, and owns regulated settlement obligations.
+                ROUTE/USDC selects, records, monetizes, and reconciles the route
+                without presenting itself as custodian or money transmitter.
+              </p>
+              <Button asChild variant="outline" className="hero-secondary">
+                <Link href="/providers">
+                  Explore provider mesh <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          </Reveal>
+        </section>
       </main>
       <SiteFooter />
     </>
   );
 }
 
-function Hero() {
+function NexusMap() {
   return (
-    <section className="shell" style={{ paddingTop: "clamp(3rem,8vw,6rem)", paddingBottom: "2.5rem" }}>
-      <div className="hero-grid">
-        <div>
-          <Reveal>
-            <div className="label" style={{ color: "var(--iris-bright)" }}>
-              Product concept · live settlement console
-            </div>
-          </Reveal>
-          <Reveal delay={70}>
-            <h1 className="display" style={{ marginTop: "1.1rem", maxWidth: "16ch" }}>
-              Pay anyone, anywhere, in{" "}
-              <span className="gradient-text">seconds</span>.
-            </h1>
-          </Reveal>
-          <Reveal delay={140}>
-            <p className="lead" style={{ maxWidth: "44ch" }}>
-              A platform payout product on a prefunded USDC float. Priced against
-              live FX, live on-chain gas, and the real USDC peg, settled through
-              the Stripe API.
-            </p>
-          </Reveal>
-          <Reveal delay={210}>
-            <div style={{ display: "flex", gap: 12, marginTop: "2rem", flexWrap: "wrap" }}>
-              <Link href="/payouts" style={cta(true)}>Open the console →</Link>
-              <Link href="/brief" style={cta(false)}>Read the brief</Link>
-            </div>
-          </Reveal>
+    <div className="nexus-map card nexus-card">
+      <div className="map-header">
+        <span>
+          <i className="live-dot" /> ROUTING MESH
+        </span>
+        <strong className="num">ONLINE</strong>
+      </div>
+      <div className="map-stage">
+        <div className="map-orbit orbit-one" aria-hidden="true" />
+        <div className="map-orbit orbit-two" aria-hidden="true" />
+        <div className="map-core">
+          <Route aria-hidden="true" />
+          <span>ROUTE/USDC</span>
+          <small>POLICY ENGINE</small>
         </div>
-        <Reveal delay={180} style={{ minWidth: 0 }}>
-          <CostChart />
-        </Reveal>
+        <MapNode
+          className="node-ach"
+          icon={WalletCards}
+          label="ACH"
+          sub="USD in"
+        />
+        <MapNode
+          className="node-usdc"
+          icon={Sparkles}
+          label="USDC"
+          sub="wallet in"
+        />
+        <MapNode
+          className="node-mxn"
+          icon={TimerReset}
+          label="MXN"
+          sub="bank out"
+        />
+        <MapNode
+          className="node-provider"
+          icon={Network}
+          label="ATLAS"
+          sub="selected"
+          active
+        />
       </div>
-      <style>{`
-        .hero-grid { display:grid; gap:clamp(1.5rem,4vw,3rem); grid-template-columns:1fr; align-items:center; }
-        @media (min-width:920px){ .hero-grid { grid-template-columns:1.05fr 0.95fr; } }
-      `}</style>
-    </section>
-  );
-}
-
-function TickerBand() {
-  return (
-    <section className="shell" style={{ paddingBottom: "clamp(3rem,7vw,5rem)" }}>
-      <Reveal>
-        <MarketTicker />
-      </Reveal>
-    </section>
-  );
-}
-
-function Features() {
-  const items: Array<[string, string, string]> = [
-    ["Live market data", "The USDC peg, FX mid-market, and Base gas are pulled live and feed the fee math directly. No hardcoded assumptions.", "01"],
-    ["Real Stripe", "Each settlement creates a genuine USDC PaymentIntent in test mode, with an object id that resolves in the dashboard.", "02"],
-    ["Real money math", "Integer base units, pure functions, a tested fee waterfall. No floating-point on money, anywhere.", "03"],
-  ];
-  return (
-    <Section eyebrow="What it is">
-      <div className="feat-grid">
-        {items.map(([t, d, n], i) => (
-          <Reveal key={n} delay={i * 90}>
-            <div className="card card-hover" style={{ padding: "1.5rem 1.6rem", height: "100%" }}>
-              <div className="num" style={{ color: "var(--iris-bright)", fontSize: "0.85rem" }}>{n}</div>
-              <h3 style={{ fontSize: "1.12rem", fontWeight: 600, margin: "0.7rem 0 0.5rem", letterSpacing: "-0.02em" }}>{t}</h3>
-              <p style={{ color: "var(--text-2)", fontSize: "0.92rem", lineHeight: 1.62 }}>{d}</p>
-            </div>
-          </Reveal>
-        ))}
+      <div className="map-footer">
+        <span>Cost</span>
+        <i />
+        <span>SLA</span>
+        <i />
+        <span>Reliability</span>
+        <strong>73 bps · 42s</strong>
       </div>
-      <style>{`
-        .feat-grid { display:grid; gap:1.1rem; grid-template-columns:1fr; }
-        @media (min-width:760px){ .feat-grid { grid-template-columns:repeat(3,1fr); } }
-      `}</style>
-    </Section>
+    </div>
   );
 }
 
-function HowItWorks() {
-  const rows: Array<[string, string]> = [
-    ["Fund the float", "The platform holds a USDC balance as payout working capital."],
-    ["Quote against live markets", "Peg, FX mid-market, and on-chain gas resolve the net and the all-in cost up front."],
-    ["Settle through Stripe", "A USDC PaymentIntent is created; the receipt ties back to the ledger."],
-  ];
+function MapNode({
+  icon: Icon,
+  label,
+  sub,
+  className,
+  active = false,
+}: {
+  icon: typeof Network;
+  label: string;
+  sub: string;
+  className: string;
+  active?: boolean;
+}) {
   return (
-    <Section eyebrow="How it works">
-      <div style={{ display: "grid", gap: 0 }}>
-        {rows.map(([t, d], i) => (
-          <Reveal key={t} delay={i * 80}>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "3rem 1fr",
-                gap: "1rem",
-                padding: "1.3rem 0",
-                borderBottom: i < rows.length - 1 ? "1px solid var(--line)" : "none",
-                alignItems: "baseline",
-              }}
-            >
-              <span className="num" style={{ color: "var(--iris-bright)", fontSize: "1.1rem" }}>0{i + 1}</span>
-              <div>
-                <div style={{ fontWeight: 600, fontSize: "1.05rem", letterSpacing: "-0.02em" }}>{t}</div>
-                <div style={{ color: "var(--text-2)", fontSize: "0.92rem", marginTop: 4, lineHeight: 1.6 }}>{d}</div>
-              </div>
-            </div>
-          </Reveal>
-        ))}
-      </div>
-    </Section>
+    <div className={`map-node ${className}${active ? " is-active" : ""}`}>
+      <Icon aria-hidden="true" />
+      <span>
+        <strong>{label}</strong>
+        <small>{sub}</small>
+      </span>
+    </div>
   );
-}
-
-function Close() {
-  return (
-    <Section eyebrow="">
-      <Reveal>
-        <div
-          className="card"
-          style={{
-            padding: "clamp(2.2rem,5vw,3.8rem)",
-            textAlign: "center",
-            background: "linear-gradient(180deg, rgba(110,121,214,0.08), rgba(255,255,255,0)), var(--bg-1)",
-          }}
-        >
-          <h2 className="display" style={{ fontSize: "clamp(1.8rem,4vw,2.8rem)" }}>
-            See the economics move, <span className="gradient-text">live</span>.
-          </h2>
-          <p style={{ color: "var(--text-2)", marginTop: "0.9rem", fontSize: "1.05rem" }}>
-            Adjust the payout. Watch the all-in cost and settlement time respond to real market data.
-          </p>
-          <div style={{ marginTop: "1.6rem" }}>
-            <Link href="/payouts" style={cta(true)}>Open the console →</Link>
-          </div>
-        </div>
-      </Reveal>
-    </Section>
-  );
-}
-
-function Section({ eyebrow, children }: { eyebrow: string; children: React.ReactNode }) {
-  return (
-    <section className="shell" style={{ paddingBlock: "clamp(2.5rem,6vw,4.5rem)" }}>
-      {eyebrow && (
-        <Reveal>
-          <div className="label" style={{ marginBottom: "1.6rem" }}>{eyebrow}</div>
-        </Reveal>
-      )}
-      {children}
-    </section>
-  );
-}
-
-function cta(primary: boolean): React.CSSProperties {
-  return {
-    display: "inline-block",
-    textDecoration: "none",
-    borderRadius: 9,
-    padding: "0.72rem 1.2rem",
-    fontWeight: 500,
-    fontSize: "0.92rem",
-    border: `1px solid ${primary ? "transparent" : "var(--line-2)"}`,
-    background: primary ? "linear-gradient(180deg, var(--iris-bright), var(--iris))" : "rgba(255,255,255,0.02)",
-    color: primary ? "#0a0b12" : "var(--text)",
-    boxShadow: primary ? "0 8px 24px -10px rgba(110,121,214,0.7)" : "none",
-  };
 }
