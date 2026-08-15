@@ -11,7 +11,8 @@ The primary test scenario routes a $25,000 invoice in under 60 seconds at less t
 - `/settlements/[id]` — immutable receipt and audit timeline
 - `/policies` — routing controls and safety invariants
 - `/providers` — simulated provider network
-- `/developers` — APIs, state graph, test scenarios, and Stripe service map
+- `/stripe` — authenticated sandbox objects, account readiness, and Stripe service map
+- `/developers` — tabbed API reference, architecture graph, and verification matrix
 - `/brief` — market wedge, commercial model, and rollout
 
 ## Architecture
@@ -31,6 +32,7 @@ The primary test scenario routes a $25,000 invoice in under 60 seconds at less t
 | `src/app/api/stripe/providers`        | Accounts v2 connected-provider onboarding                                      |
 | `src/app/api/stripe/funding-session`  | Direct-charge ACH or eligible USDC Checkout                                    |
 | `src/app/api/stripe/subscription`     | Billing Checkout with automatic Tax                                            |
+| `src/app/api/stripe/sandbox`          | Safe read-only snapshot of authenticated test-mode objects                     |
 | `src/app/api/webhooks/stripe`         | Raw-body signature verification and replay protection                          |
 | `src/lib/feeds.ts`                    | Public FX, USDC, and Base gas feeds with typed fallbacks                       |
 | `src/lib/observability.ts`            | Correlated structured request logs without payload or secret logging           |
@@ -40,7 +42,7 @@ Quote snapshots are held in process for this test-mode prototype. Production req
 
 ## Stripe boundary
 
-Implemented adapters use Connect Accounts v2, Checkout, Financial Connections, Crypto, direct charges and application fees, Radar, Billing, Tax, and verified webhooks. The authenticated sandbox contains product `prod_V4g4wUE2zGKhIa` and monthly price `price_1U4WhzCqiWTNZEWabzzrtzIk`; both are test mode.
+Implemented adapters use Connect Accounts v2, Checkout, Financial Connections, Crypto, direct charges and application fees, Radar, Billing, Tax, and verified webhooks. The authenticated sandbox contains product `prod_V4g4wUE2zGKhIa`, monthly price `price_1U4WhzCqiWTNZEWabzzrtzIk`, a test buyer, an ACH PaymentIntent, and an open subscription Checkout Session. The `/stripe` control plane reads these objects directly without exposing credentials.
 
 Stablecoin Financial Accounts v2, Outbound Payments/Transfers v2, stablecoin Connect payouts, and stablecoin-backed Issuing remain preview-gated and are not claimed as active. Stripe stablecoin payments currently cap a transaction at $10,000; the primary $25,000 path therefore uses ACH. Stablecoin Connect payouts are also currently unsuitable for the company supplier use case because the private preview supports individuals and sole proprietors, not companies.
 

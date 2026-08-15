@@ -4,9 +4,13 @@ import {
   Activity,
   Braces,
   ChevronRight,
-  Network,
+  CircleDollarSign,
+  FileCheck2,
   Orbit,
+  Plus,
+  Route,
   ShieldCheck,
+  Target,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,10 +18,24 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 const navigation = [
-  { href: "/settlements", label: "Settlements", icon: Activity },
-  { href: "/policies", label: "Policies", icon: ShieldCheck },
-  { href: "/providers", label: "Providers", icon: Network },
-  { href: "/developers", label: "Developers", icon: Braces, extra: true },
+  { href: "/settlements", label: "Command", icon: Activity, exact: true },
+  { href: "/settlements/new", label: "New Route", icon: Plus, exact: false },
+  { href: "/stripe", label: "Stripe", icon: CircleDollarSign, exact: false },
+  {
+    href: "/developers",
+    label: "Developers",
+    icon: Braces,
+    exact: false,
+    extra: true,
+  },
+];
+
+const journey = [
+  { href: "/settlements/new", step: "01", label: "Define", icon: Target },
+  { href: "/stripe", step: "02", label: "Fund", icon: CircleDollarSign },
+  { href: "/providers", step: "03", label: "Route", icon: Route },
+  { href: "/policies", step: "04", label: "Govern", icon: ShieldCheck },
+  { href: "/settlements", step: "05", label: "Prove", icon: FileCheck2 },
 ];
 
 export function SiteHeader() {
@@ -39,8 +57,10 @@ export function SiteHeader() {
         </Link>
 
         <nav className="site-nav" aria-label="Primary navigation">
-          {navigation.map(({ href, label, icon: Icon, extra }) => {
-            const active = pathname === href || pathname.startsWith(`${href}/`);
+          {navigation.map(({ href, label, icon: Icon, exact, extra }) => {
+            const active = exact
+              ? pathname === href
+              : pathname === href || pathname.startsWith(`${href}/`);
             return (
               <Link
                 key={href}
@@ -64,6 +84,31 @@ export function SiteHeader() {
           Test Network
         </Badge>
       </div>
+      <nav className="journey-nav" aria-label="Settlement lifecycle">
+        <div className="shell journey-inner">
+          <span className="journey-label">Settlement Lifecycle</span>
+          <ol>
+            {journey.map(({ href, step, label, icon: Icon }) => {
+              const active =
+                pathname === href ||
+                (href !== "/settlements" && pathname.startsWith(`${href}/`));
+              return (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className={cn("journey-link ring", active && "is-active")}
+                    aria-current={active ? "step" : undefined}
+                  >
+                    <span className="num">{step}</span>
+                    <Icon aria-hidden="true" />
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </nav>
     </header>
   );
 }
@@ -88,9 +133,14 @@ export function SiteFooter() {
             Mode
           </strong>
         </div>
-        <Link className="footer-link ring" href="/brief">
-          Read the product brief <ChevronRight aria-hidden="true" />
-        </Link>
+        <div className="footer-links">
+          <Link className="footer-link ring" href="/stripe">
+            Stripe sandbox <ChevronRight aria-hidden="true" />
+          </Link>
+          <Link className="footer-link ring" href="/brief">
+            Product brief <ChevronRight aria-hidden="true" />
+          </Link>
+        </div>
         <p className="footer-disclaimer">
           Independent test-mode concept by Michael Stanat. Providers, licenses,
           pricing, and execution are simulated. No live money moves; ROUTE/USDC

@@ -15,6 +15,7 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { StripeSandboxConsole } from "@/components/StripeSandboxConsole";
 import {
   Table,
   TableBody,
@@ -46,6 +47,17 @@ export function CommandCenter() {
 
   return (
     <div className="stack-lg">
+      <div className="section-title-row command-section-title">
+        <div>
+          <p className="label accent-label">Scenario Telemetry</p>
+          <h2>Settlement Operations</h2>
+          <p>
+            Deterministic launch-corridor data, clearly separated from Stripe
+            sandbox objects.
+          </p>
+        </div>
+        <Badge variant="outline">Simulated provider execution</Badge>
+      </div>
       <div className="metric-grid">
         {metrics.map(([label, value, signal], index) => {
           const Icon = metricIcons[index];
@@ -76,33 +88,36 @@ export function CommandCenter() {
         })}
       </div>
 
-      <div className="network-overview nexus-card">
-        <div>
-          <Radar aria-hidden="true" />
-          <span>
-            <small>Autonomous router</small>
-            <strong>Provider mesh is live</strong>
-          </span>
+      <div className="control-plane-grid">
+        <StripeSandboxConsole compact />
+        <div className="network-overview nexus-card">
+          <div>
+            <Radar aria-hidden="true" />
+            <span>
+              <small>Simulated provider mesh</small>
+              <strong>3 eligible execution routes</strong>
+            </span>
+          </div>
+          <div className="overview-line" aria-hidden="true">
+            <span />
+            <i />
+            <span />
+          </div>
+          <div className="overview-nodes">
+            <span>
+              <i className="live-dot" /> Atlas
+            </span>
+            <span>
+              <i className="live-dot" /> Norte
+            </span>
+            <span>
+              <i className="live-dot" /> Quanta
+            </span>
+          </div>
+          <Badge variant="outline" className="selected-badge">
+            <ShieldCheck aria-hidden="true" /> 3 / 3 healthy
+          </Badge>
         </div>
-        <div className="overview-line" aria-hidden="true">
-          <span />
-          <i />
-          <span />
-        </div>
-        <div className="overview-nodes">
-          <span>
-            <i className="live-dot" /> Atlas
-          </span>
-          <span>
-            <i className="live-dot" /> Norte
-          </span>
-          <span>
-            <i className="live-dot" /> Quanta
-          </span>
-        </div>
-        <Badge variant="outline" className="selected-badge">
-          <ShieldCheck aria-hidden="true" /> 3 / 3 healthy
-        </Badge>
       </div>
 
       <div className="dashboard-grid">

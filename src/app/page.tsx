@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Braces,
+  CircleDollarSign,
   Fingerprint,
   Network,
   Route,
@@ -14,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { MarketTicker } from "@/components/MarketTicker";
 import { Reveal } from "@/components/motion";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { StripeSandboxConsole } from "@/components/StripeSandboxConsole";
 
 const valueProps = [
   {
@@ -45,8 +47,8 @@ export default function Home() {
           <div>
             <Reveal>
               <div className="hero-kicker">
-                <span className="live-dot" aria-hidden="true" /> Autonomous
-                settlement network · US → Mexico
+                <span className="live-dot" aria-hidden="true" />{" "}
+                Stripe-connected settlement operating system · US → Mexico
               </div>
             </Reveal>
             <Reveal delay={60}>
@@ -109,6 +111,24 @@ export default function Home() {
 
         <section className="shell ticker-band">
           <MarketTicker />
+        </section>
+
+        <section className="shell home-stripe-section">
+          <div className="home-stripe-copy">
+            <div className="principal-icon">
+              <CircleDollarSign aria-hidden="true" />
+            </div>
+            <div>
+              <p className="label accent-label">Stripe Control Plane</p>
+              <h2>Sandbox evidence—not architecture theater.</h2>
+              <p>
+                Inspect the authenticated product, recurring price, buyer,
+                PaymentIntent, Checkout Session, balance, and readiness state
+                behind the integration.
+              </p>
+            </div>
+          </div>
+          <StripeSandboxConsole compact />
         </section>
 
         <section className="shell value-grid nexus-value-grid">
