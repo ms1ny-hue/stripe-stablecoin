@@ -1,60 +1,63 @@
-# Stablecoin Payouts
+# ROUTE/USDC
 
-A working product concept for paying platform sellers globally in USDC: settled
-in seconds on a prefunded float, priced as a basis-point take rate instead of a
-flat wire fee.
+An invisible treasury router for US businesses paying Mexican suppliers. A buyer states the invoice outcome; the policy engine chooses one eligible simulated provider across ACH or USDC funding and MXN or USDC delivery.
 
-**Live:** https://stripe-stablecoin.vercel.app
-**Brief:** https://stripe-stablecoin.vercel.app/brief
+The primary test scenario routes a $25,000 invoice in under 60 seconds at less than 1% total cost. No live money moves.
 
-This is an independent concept by Michael Stanat. It is not affiliated with any
-employer or payments provider. No live money moves: Stripe runs in test mode.
+## Product routes
 
-## What is real
-
-- **Live market data.** The USDC peg (CoinGecko), FX mid-market rates
-  (ECB-derived), and Base on-chain gas (Blockscout) are pulled live and feed the
-  settlement math directly. No hardcoded assumptions.
-- **Real Stripe.** Each settlement creates a genuine USDC PaymentIntent against a
-  Stripe test-mode key and returns an object id that resolves in the dashboard.
-- **Real money math.** All money is integer base units, never floating-point.
-  The quote, fee waterfall, and baseline comparison are pure, tested functions.
+- `/settlements` — buyer command center
+- `/settlements/new` — quote and test settlement flow
+- `/settlements/[id]` — immutable receipt and audit timeline
+- `/policies` — routing controls and safety invariants
+- `/providers` — simulated provider network
+- `/developers` — APIs, state graph, test scenarios, and Stripe service map
+- `/brief` — market wedge, commercial model, and rollout
 
 ## Architecture
 
 | Path | Purpose |
 | --- | --- |
-| `src/lib/stablecoin.ts` | Integer base-unit money primitives (USDC 6dp, USD cents) |
-| `src/lib/payout.ts` | Quote engine: fee waterfall, live peg/gas/FX, baseline comparison |
-| `src/lib/feeds.ts` | Live market feeds with per-source timeouts and typed fallbacks |
-| `src/lib/stripe.ts` | Server-only Stripe client with a live-key guard |
-| `src/app/api/feeds` | Aggregated live market snapshot (30s revalidate) |
-| `src/app/api/payout` | Validates input, prices against live data, creates the PaymentIntent |
-| `src/components/PayoutConsole.tsx` | The interactive settlement console |
-| `src/components/MarketTicker.tsx` | Polling live market strip |
+| `src/lib/marketplace/providers.ts` | Provider capabilities and integer-money quote generation |
+| `src/lib/marketplace/routing.ts` | Eligibility filtering and deterministic route scoring |
+| `src/lib/marketplace/settlement.ts` | Explicit state graph, idempotency, and receipt construction |
+| `src/lib/marketplace/demo.ts` | Stable US→Mexico scenarios and dashboard evidence |
+| `src/app/api/quotes` | Validated, live-market-informed route selection |
+| `src/app/api/settlements` | Server-owned quote execution with tamper resistance |
+| `src/lib/feeds.ts` | Public FX, USDC, and Base gas feeds with typed fallbacks |
 
-## Run it
+Quote snapshots are held in process for this test-mode prototype. Production requires durable storage before horizontal scaling.
+
+## Stripe boundary
+
+The execution plan uses Connect Accounts v2, Checkout, Financial Connections, Crypto, direct charges and application fees, Radar, Billing, Tax, webhooks, and reports. Stablecoin Financial Accounts v2, Outbound Payments/Transfers v2, and stablecoin-backed Issuing remain preview-gated and are not claimed as active.
+
+The selected licensed provider is settlement principal. ROUTE/USDC is an orchestration layer, not a custodian or money transmitter.
+
+## Run
 
 ```bash
 pnpm install
-cp .env.example .env.local   # add a Stripe TEST-mode secret key
+cp .env.example .env.local
 pnpm dev
 ```
 
+Use only Stripe test-mode credentials.
+
 ```bash
-pnpm test        # vitest, 80% coverage thresholds
-pnpm typecheck   # tsc --noEmit
-pnpm lint        # eslint
-pnpm build       # production build
+pnpm test
+pnpm typecheck
+pnpm lint
+pnpm build
 ```
 
-## Automation
+## Deterministic scenarios
 
-The repo runs itself through the Claude CLI rather than a metered API. Edit-time
-hooks format, lint, and type-check on every change; a nightly agent runs the
-tests, opens fix and dependency pull requests, and writes a digest. See
-[AUTOMATION.md](AUTOMATION.md).
+1. ACH → MXN success
+2. USDC → USDC success
+3. Quote expiry
+4. Funding failure
+5. Provider degradation
+6. Webhook replay
 
-## Stack
-
-Next.js (App Router), TypeScript, Stripe, Zod, Vitest, deployed on Vercel.
+Independent concept by Michael Stanat. Simulated providers, licenses, pricing, and execution. Public feeds may be live or use labeled fallbacks. Not financial advice or a regulated service.

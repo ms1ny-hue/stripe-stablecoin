@@ -17,14 +17,16 @@ export function SiteHeader() {
         <Link href="/" className="flex items-center gap-2.5" style={{ textDecoration: "none" }}>
           <Mark />
           <span className="num" style={{ fontSize: "0.85rem", letterSpacing: "-0.01em", color: "var(--text-2)" }}>
-            stablecoin<span className="gradient-text" style={{ fontWeight: 600, padding: "0 1px" }}>/</span>
-            <span style={{ color: "var(--text)" }}>payouts</span>
+            ROUTE<span className="gradient-text" style={{ fontWeight: 600, padding: "0 1px" }}>/</span>
+            <span style={{ color: "var(--text)" }}>USDC</span>
           </span>
         </Link>
         <nav className="flex items-center gap-5" style={{ fontSize: "0.85rem", whiteSpace: "nowrap" }}>
-          <Link href="/payouts" style={navLink}>Console</Link>
+          <Link href="/settlements" style={navLink}>Settlements</Link>
+          <Link href="/policies" style={navLink} className="nav-operator">Policies</Link>
+          <Link href="/providers" style={navLink} className="nav-operator">Providers</Link>
+          <Link href="/developers" style={navLink} className="nav-extra">Developers</Link>
           <Link href="/brief" style={navLink} className="nav-extra">Brief</Link>
-          <a href="https://github.com/ms1ny-hue/stripe-stablecoin" style={navLink} className="nav-extra">Source</a>
           <SimBadge />
         </nav>
       </div>
@@ -40,14 +42,11 @@ export function SiteFooter() {
         style={{ paddingBlock: "2.25rem", color: "var(--text-3)", fontSize: "0.78rem", lineHeight: 1.7 }}
       >
         <p style={{ maxWidth: "52rem" }}>
-          Independent product concept by Michael Stanat. Not affiliated with,
-          endorsed by, or representing any employer or payments provider. Market
-          data is live from public feeds (CoinGecko, ECB-derived FX, Blockscout).
-          Stripe objects are created against a{" "}
-          <span style={{ color: "var(--text-2)" }}>test-mode key</span>, so no live
-          money moves. Pricing and spreads are illustrative. Not financial advice
-          and not a regulated service. Stripe, USDC, and other marks belong to
-          their respective owners.
+          Independent test-mode product concept by Michael Stanat. Providers,
+          licenses, pricing, and execution are simulated. Public market feeds may
+          be live or use labeled fallbacks. No live money moves; ROUTE/USDC is not
+          a custodian, money transmitter, or regulated service. Stripe, USDC, and
+          other marks belong to their respective owners.
         </p>
       </div>
     </footer>

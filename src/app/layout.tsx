@@ -4,9 +4,9 @@ import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Stablecoin Payouts — live settlement console",
+  title: "ROUTE/USDC — invisible treasury router",
   description:
-    "Price a platform payout in USDC against live FX, on-chain gas, and the real USDC peg, settled through the Stripe API in test mode. By Michael Stanat.",
+    "Automatically route US to Mexico supplier invoices across ACH, USDC, MXN, and simulated licensed providers.",
 };
 
 export default function RootLayout({
