@@ -14,22 +14,34 @@ export default function PayoutsPage() {
   return (
     <>
       <SiteHeader />
-      <main className="shell" style={{ paddingBlock: "clamp(2rem,5vw,3.5rem)" }}>
+      <main
+        id="main-content"
+        className="shell"
+        style={{ paddingBlock: "clamp(2rem,5vw,3.5rem)" }}
+      >
         <div style={{ maxWidth: "46rem", marginBottom: "1.8rem" }}>
           <Reveal>
-            <div className="label" style={{ color: "var(--iris-bright)" }}>Settlement console</div>
+            <div className="label" style={{ color: "var(--iris-bright)" }}>
+              Settlement console
+            </div>
           </Reveal>
           <Reveal delay={70}>
-            <h1 className="display" style={{ fontSize: "clamp(2rem,5vw,3.2rem)", marginTop: "0.8rem" }}>
+            <h1
+              className="display"
+              style={{
+                fontSize: "clamp(2rem,5vw,3.2rem)",
+                marginTop: "0.8rem",
+              }}
+            >
               Price a payout against{" "}
               <span className="gradient-text">live markets</span>.
             </h1>
           </Reveal>
           <Reveal delay={140}>
             <p className="lead">
-              The peg, FX, and gas below are pulled live. Create in Stripe makes a
-              real USDC PaymentIntent against a test-mode key, so you get a genuine
-              object id with no live money.
+              The peg, FX, and gas below are pulled live. Create in Stripe makes
+              a real USDC PaymentIntent against a test-mode key, so you get a
+              genuine object id with no live money.
             </p>
           </Reveal>
         </div>

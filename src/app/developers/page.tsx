@@ -78,7 +78,7 @@ export default function DevelopersPage() {
   return (
     <>
       <SiteHeader />
-      <main className="shell page">
+      <main id="main-content" className="shell page">
         <div className="page-heading">
           <p className="label">Developer evidence</p>
           <h1>Deterministic core, Stripe-ready boundary</h1>

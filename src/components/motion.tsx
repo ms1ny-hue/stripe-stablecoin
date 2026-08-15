@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** Reveal children on scroll into view (once). */
+/** Keep content server-visible while preserving the shared reveal wrapper. */
 export function Reveal({
   children,
   delay = 0,
@@ -14,30 +14,10 @@ export function Reveal({
   className?: string;
   style?: React.CSSProperties;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [seen, setSeen] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setSeen(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.18, rootMargin: "0px 0px -8% 0px" },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   return (
     <div
-      ref={ref}
       data-reveal
-      className={`${seen ? "is-visible " : ""}${className}`}
+      className={`is-visible ${className}`}
       style={{ ["--reveal-delay" as string]: `${delay}ms`, ...style }}
     >
       {children}

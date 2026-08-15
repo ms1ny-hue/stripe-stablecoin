@@ -22,6 +22,7 @@ The primary test scenario routes a $25,000 invoice in under 60 seconds at less t
 | `src/lib/marketplace/routing.ts`      | Eligibility filtering and deterministic route scoring                          |
 | `src/lib/marketplace/settlement.ts`   | Explicit state graph, idempotency, and receipt construction                    |
 | `src/lib/marketplace/demo.ts`         | Stable US→Mexico scenarios and dashboard evidence                              |
+| `src/components/ui`                   | Shadcn-owned Radix primitives customized for the NEXUS interface               |
 | `src/app/api/quotes`                  | Validated, live-market-informed route selection                                |
 | `src/app/api/settlements`             | Server-owned quote execution with tamper resistance                            |
 | `src/lib/stripe-execution/plan.ts`    | Checkout, Connect fee, Crypto, Billing, Tax, and Radar request builders        |

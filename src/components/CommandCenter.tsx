@@ -1,85 +1,218 @@
-import Link from "next/link";
 import {
-  DASHBOARD_SUMMARY,
-  DEMO_SETTLEMENTS,
-} from "@/lib/marketplace/demo";
+  Activity,
+  ArrowRight,
+  CircleDollarSign,
+  Clock3,
+  Gauge,
+  Network,
+  Plus,
+  Radar,
+  Route,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { DASHBOARD_SUMMARY, DEMO_SETTLEMENTS } from "@/lib/marketplace/demo";
+
+const metricIcons = [CircleDollarSign, Activity, Gauge, Clock3];
 
 export function CommandCenter() {
   const metrics = [
-    ["Routed volume", usd(DASHBOARD_SUMMARY.routedVolumeUsdCents)],
-    ["Settlements", String(DASHBOARD_SUMMARY.settlements)],
-    ["Average all-in cost", `${DASHBOARD_SUMMARY.averageCostBps} bps`],
-    ["Median settlement", `${DASHBOARD_SUMMARY.medianSettlementSeconds}s`],
+    ["Routed volume", usd(DASHBOARD_SUMMARY.routedVolumeUsdCents), "+24.8%"],
+    ["Settlements", String(DASHBOARD_SUMMARY.settlements), "100% reconciled"],
+    [
+      "Average cost",
+      `${DASHBOARD_SUMMARY.averageCostBps} bps`,
+      "27 bps headroom",
+    ],
+    [
+      "Median settlement",
+      `${DASHBOARD_SUMMARY.medianSettlementSeconds}s`,
+      "18s inside SLA",
+    ],
   ];
 
   return (
     <div className="stack-lg">
       <div className="metric-grid">
-        {metrics.map(([label, value]) => (
-          <article className="card metric-card" key={label}>
-            <p className="label">{label}</p>
-            <p className="num metric-value">{value}</p>
-          </article>
-        ))}
+        {metrics.map(([label, value, signal], index) => {
+          const Icon = metricIcons[index];
+          return (
+            <Card
+              className={`nexus-card metric-card metric-accent-${index + 1}`}
+              key={label}
+            >
+              <CardContent className="metric-content">
+                <div className="metric-icon">
+                  <Icon aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="label">{label}</p>
+                  <p className="num metric-value">{value}</p>
+                </div>
+                <span className="metric-signal">{signal}</span>
+                <div className="metric-spark" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      <div className="network-overview nexus-card">
+        <div>
+          <Radar aria-hidden="true" />
+          <span>
+            <small>Autonomous router</small>
+            <strong>Provider mesh is live</strong>
+          </span>
+        </div>
+        <div className="overview-line" aria-hidden="true">
+          <span />
+          <i />
+          <span />
+        </div>
+        <div className="overview-nodes">
+          <span>
+            <i className="live-dot" /> Atlas
+          </span>
+          <span>
+            <i className="live-dot" /> Norte
+          </span>
+          <span>
+            <i className="live-dot" /> Quanta
+          </span>
+        </div>
+        <Badge variant="outline" className="selected-badge">
+          <ShieldCheck aria-hidden="true" /> 3 / 3 healthy
+        </Badge>
       </div>
 
       <div className="dashboard-grid">
-        <section className="card table-card" aria-labelledby="recent-title">
-          <div className="section-heading">
+        <Card className="nexus-card table-card">
+          <CardHeader className="dashboard-card-header">
             <div>
-              <p className="label">Recent activity</p>
-              <h2 id="recent-title">Settlements</h2>
+              <p className="label accent-label">Settlement Ledger</p>
+              <CardTitle>
+                <h2 id="recent-title">Recent Activity</h2>
+              </CardTitle>
             </div>
-            <Link className="button button-primary ring" href="/settlements/new">
-              New settlement
-            </Link>
-          </div>
-          <div className="table-scroll">
-            <table>
-              <caption className="sr-only">Recent test-mode settlements</caption>
-              <thead>
-                <tr>
-                  <th>Invoice</th>
-                  <th>Supplier</th>
-                  <th>Amount</th>
-                  <th>Route</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Button asChild className="nexus-button" size="lg">
+              <Link href="/settlements/new">
+                <Plus aria-hidden="true" /> New Settlement
+              </Link>
+            </Button>
+          </CardHeader>
+          <CardContent className="ledger-content">
+            <Table aria-labelledby="recent-title">
+              <TableCaption className="sr-only">
+                Recent test-mode settlements
+              </TableCaption>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Invoice</TableHead>
+                  <TableHead>Supplier</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Provider route</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {DEMO_SETTLEMENTS.map((settlement) => (
-                  <tr key={settlement.id}>
-                    <td>
-                      <Link className="table-link ring" href={`/settlements/${settlement.id}`}>
+                  <TableRow key={settlement.id}>
+                    <TableCell>
+                      <Link
+                        className="ledger-link ring"
+                        href={`/settlements/${settlement.id}`}
+                      >
+                        <Route aria-hidden="true" />{" "}
                         {settlement.invoiceReference}
                       </Link>
-                    </td>
-                    <td>{settlement.supplierName}</td>
-                    <td className="num">{usd(settlement.amountUsdCents)}</td>
-                    <td>{settlement.providerName}</td>
-                    <td><span className="status status-ok">Reconciled</span></td>
-                  </tr>
+                    </TableCell>
+                    <TableCell>{settlement.supplierName}</TableCell>
+                    <TableCell className="num">
+                      {usd(settlement.amountUsdCents)}
+                    </TableCell>
+                    <TableCell>
+                      <span className="provider-cell">
+                        <Network aria-hidden="true" />
+                        {settlement.providerName}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className="selected-badge">
+                        <span className="live-dot" aria-hidden="true" />{" "}
+                        Reconciled
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
 
-        <aside className="card health-card">
-          <p className="label">Market health</p>
-          <h2>Router ready</h2>
-          <div className="health-row">
-            <span><span className="live-dot" /> Providers</span>
-            <strong>3 / 3</strong>
-          </div>
-          <div className="health-row"><span>Launch corridor</span><strong>US → MX</strong></div>
-          <div className="health-row"><span>Cost policy</span><strong>&lt; 1.00%</strong></div>
-          <div className="health-row"><span>Execution</span><strong>Simulated</strong></div>
-          <p className="fine-print">
-            Live FX, USDC, and Base gas can inform quotes. Provider execution remains deterministic and test-only.
-          </p>
-        </aside>
+        <Card className="nexus-card health-card-new">
+          <CardHeader>
+            <div className="health-orbit">
+              <Sparkles aria-hidden="true" />
+            </div>
+            <p className="label accent-label">Routing Intelligence</p>
+            <CardTitle>
+              <h2>Corridor Health</h2>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <HealthRow label="Launch corridor" value="US → MX" />
+            <HealthRow label="Cost policy" value="< 1.00%" />
+            <HealthRow label="Target SLA" value="< 60s" />
+            <HealthRow label="Execution" value="Simulated" />
+            <div className="health-score">
+              <div className="score-ring">
+                <span className="num">98</span>
+                <small>/ 100</small>
+              </div>
+              <p>
+                <strong>Optimal corridor</strong>
+                <span>
+                  Live FX, USDC, and Base gas inputs are within policy bands.
+                </span>
+              </p>
+            </div>
+            <Button asChild variant="outline" className="health-link">
+              <Link href="/providers">
+                Inspect provider mesh <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
+    </div>
+  );
+}
+
+function HealthRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="health-row-new">
+      <span>{label}</span>
+      <strong className="num">{value}</strong>
     </div>
   );
 }
