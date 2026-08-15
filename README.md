@@ -16,21 +16,32 @@ The primary test scenario routes a $25,000 invoice in under 60 seconds at less t
 
 ## Architecture
 
-| Path | Purpose |
-| --- | --- |
-| `src/lib/marketplace/providers.ts` | Provider capabilities and integer-money quote generation |
-| `src/lib/marketplace/routing.ts` | Eligibility filtering and deterministic route scoring |
-| `src/lib/marketplace/settlement.ts` | Explicit state graph, idempotency, and receipt construction |
-| `src/lib/marketplace/demo.ts` | Stable US→Mexico scenarios and dashboard evidence |
-| `src/app/api/quotes` | Validated, live-market-informed route selection |
-| `src/app/api/settlements` | Server-owned quote execution with tamper resistance |
-| `src/lib/feeds.ts` | Public FX, USDC, and Base gas feeds with typed fallbacks |
+| Path                                  | Purpose                                                                        |
+| ------------------------------------- | ------------------------------------------------------------------------------ |
+| `src/lib/marketplace/providers.ts`    | Provider capabilities and integer-money quote generation                       |
+| `src/lib/marketplace/routing.ts`      | Eligibility filtering and deterministic route scoring                          |
+| `src/lib/marketplace/settlement.ts`   | Explicit state graph, idempotency, and receipt construction                    |
+| `src/lib/marketplace/demo.ts`         | Stable US→Mexico scenarios and dashboard evidence                              |
+| `src/app/api/quotes`                  | Validated, live-market-informed route selection                                |
+| `src/app/api/settlements`             | Server-owned quote execution with tamper resistance                            |
+| `src/lib/stripe-execution/plan.ts`    | Checkout, Connect fee, Crypto, Billing, Tax, and Radar request builders        |
+| `src/lib/stripe-execution/events.ts`  | Verified webhook-to-state mapping                                              |
+| `src/lib/stripe-execution/preview.ts` | Explicitly gated Financial Accounts, money movement, payout, and Issuing plans |
+| `src/app/api/stripe/providers`        | Accounts v2 connected-provider onboarding                                      |
+| `src/app/api/stripe/funding-session`  | Direct-charge ACH or eligible USDC Checkout                                    |
+| `src/app/api/stripe/subscription`     | Billing Checkout with automatic Tax                                            |
+| `src/app/api/webhooks/stripe`         | Raw-body signature verification and replay protection                          |
+| `src/lib/feeds.ts`                    | Public FX, USDC, and Base gas feeds with typed fallbacks                       |
 
 Quote snapshots are held in process for this test-mode prototype. Production requires durable storage before horizontal scaling.
 
 ## Stripe boundary
 
-The execution plan uses Connect Accounts v2, Checkout, Financial Connections, Crypto, direct charges and application fees, Radar, Billing, Tax, webhooks, and reports. Stablecoin Financial Accounts v2, Outbound Payments/Transfers v2, and stablecoin-backed Issuing remain preview-gated and are not claimed as active.
+Implemented adapters use Connect Accounts v2, Checkout, Financial Connections, Crypto, direct charges and application fees, Radar, Billing, Tax, and verified webhooks. The authenticated sandbox contains product `prod_V4g4wUE2zGKhIa` and monthly price `price_1U4WhzCqiWTNZEWabzzrtzIk`; both are test mode.
+
+Stablecoin Financial Accounts v2, Outbound Payments/Transfers v2, stablecoin Connect payouts, and stablecoin-backed Issuing remain preview-gated and are not claimed as active. Stripe stablecoin payments currently cap a transaction at $10,000; the primary $25,000 path therefore uses ACH. Stablecoin Connect payouts are also currently unsuitable for the company supplier use case because the private preview supports individuals and sole proprietors, not companies.
+
+Accounts v2 creation was tested against the authenticated sandbox and correctly returned `non_connect_platform_accounts_v2_access_blocked`: Connect is not yet enabled on that account. Enable Connect before configuring provider account IDs; do not fall back to legacy account-type APIs.
 
 The selected licensed provider is settlement principal. ROUTE/USDC is an orchestration layer, not a custodian or money transmitter.
 
@@ -43,6 +54,14 @@ pnpm dev
 ```
 
 Use only Stripe test-mode credentials.
+
+Forward signed sandbox webhooks during local development:
+
+```bash
+stripe listen --forward-connect-to localhost:3000/api/webhooks/stripe
+```
+
+Copy the emitted `whsec_...` value into `STRIPE_WEBHOOK_SECRET`. Quote storage and webhook replay storage are process-local in this prototype; replace both with durable storage before scaling beyond one instance.
 
 ```bash
 pnpm test
