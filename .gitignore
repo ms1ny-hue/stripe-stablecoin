@@ -44,3 +44,6 @@ next-env.d.ts
 .claude/logs/
 .PAUSE
 .env.local
+
+# local Superpowers visual companion state
+.superpowers/
