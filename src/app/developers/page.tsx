@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Boxes, Braces, FileCheck2, GitBranch } from "lucide-react";
+import { ArrowDown, Braces } from "lucide-react";
 import { DeveloperWorkbench } from "@/components/DeveloperWorkbench";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { Badge } from "@/components/ui/badge";
@@ -14,48 +14,45 @@ export default function DevelopersPage() {
   return (
     <>
       <SiteHeader />
-      <main
-        id="main-content"
-        className="shell page connected-page developers-page"
-      >
-        <header className="connected-heading">
+      <main id="main-content" className="developer-experience">
+        <header className="developer-manifesto shell">
           <div>
             <Badge variant="outline" className="page-eyebrow">
-              <Braces aria-hidden="true" /> Developer Control Plane
+              <Braces aria-hidden="true" /> Developer System
             </Badge>
             <h1>
-              Build against one{" "}
-              <span className="gradient-text">settlement contract.</span>
+              One contract.
+              <span>Every money state.</span>
             </h1>
-            <p>
-              Start with deterministic quote and settlement APIs, then cross a
-              narrow Stripe boundary for funding, marketplace commerce, risk,
-              subscriptions, and asynchronous state.
-            </p>
           </div>
-          <dl className="heading-proof-grid">
-            <div>
-              <dt>
-                <GitBranch aria-hidden="true" /> API Routes
-              </dt>
-              <dd className="num">7</dd>
-            </div>
-            <div>
-              <dt>
-                <Boxes aria-hidden="true" /> Stripe Services
-              </dt>
-              <dd className="num">13</dd>
-            </div>
-            <div>
-              <dt>
-                <FileCheck2 aria-hidden="true" /> Tests
-              </dt>
-              <dd className="num">58</dd>
-            </div>
-          </dl>
+          <div className="developer-manifesto-side">
+            <p>
+              Quote, lock, fund, route, and prove settlement through a narrow
+              API with explicit Stripe boundaries.
+            </p>
+            <dl>
+              <div>
+                <dt>Routes</dt>
+                <dd className="num">07</dd>
+              </div>
+              <div>
+                <dt>Stripe capabilities</dt>
+                <dd className="num">13</dd>
+              </div>
+              <div>
+                <dt>Passing tests</dt>
+                <dd className="num">59</dd>
+              </div>
+            </dl>
+            <ArrowDown aria-hidden="true" />
+          </div>
         </header>
 
-        <DeveloperWorkbench />
+        <section className="developer-system-stage">
+          <div className="shell">
+            <DeveloperWorkbench />
+          </div>
+        </section>
       </main>
       <SiteFooter />
     </>

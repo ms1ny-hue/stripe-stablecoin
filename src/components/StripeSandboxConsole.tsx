@@ -4,14 +4,12 @@ import {
   ArrowRight,
   Banknote,
   Boxes,
-  CheckCircle2,
-  CircleDollarSign,
+  Check,
   Clock3,
   ExternalLink,
   RefreshCw,
   ServerCog,
-  UserRound,
-  WalletCards,
+  ShieldAlert,
 } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -21,14 +19,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import type { StripeSandboxSnapshot } from "@/lib/stripe-sandbox-types";
 
 export function StripeSandboxConsole({
@@ -82,14 +72,16 @@ export function StripeSandboxConsole({
 
   const product = snapshot.catalog.products[0];
   const price = snapshot.catalog.prices[0];
+  const intent = snapshot.paymentIntents[0];
+  const checkout = snapshot.checkoutSessions[0];
+  const customer = snapshot.customers[0];
 
   return (
-    <div className="sandbox-console">
+    <div className="sandbox-console stripe-evidence-field">
       <div className="sandbox-statusbar">
         <div>
           <Badge variant="outline" className="stripe-badge">
             <span className="live-dot" aria-hidden="true" /> Authenticated
-            Sandbox
           </Badge>
           <span className="num" translate="no">
             {snapshot.account?.id ?? "account unavailable"}
@@ -97,13 +89,13 @@ export function StripeSandboxConsole({
         </div>
         <div>
           <span>
-            Synced{" "}
+            Read at{" "}
             <time dateTime={snapshot.fetchedAt}>
               {time(snapshot.fetchedAt)}
             </time>
           </span>
           <Button
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={() => {
               setError(undefined);
@@ -111,161 +103,290 @@ export function StripeSandboxConsole({
               setRefreshKey((value) => value + 1);
             }}
           >
-            <RefreshCw aria-hidden="true" /> Refresh Data
+            <RefreshCw aria-hidden="true" /> Refresh Evidence
           </Button>
         </div>
       </div>
 
-      <div className="sandbox-metrics">
-        <SandboxMetric
-          icon={CircleDollarSign}
-          label="Available Balance"
-          value={money(snapshot.balance.availableUsdCents)}
-          detail={`${money(snapshot.balance.pendingUsdCents)} pending`}
-        />
-        <SandboxMetric
-          icon={Boxes}
-          label="Active Catalog"
-          value={`${snapshot.catalog.products.length} product`}
-          detail={`${snapshot.catalog.prices.length} recurring price`}
-        />
-        <SandboxMetric
-          icon={WalletCards}
-          label="Payment Evidence"
-          value={`${snapshot.paymentIntents.length} intent`}
-          detail={`${snapshot.checkoutSessions.length} Checkout session`}
-        />
-        <SandboxMetric
-          icon={UserRound}
-          label="Test Customers"
-          value={String(snapshot.customers.length)}
-          detail={`${snapshot.subscriptions.length} active subscriptions`}
-        />
-      </div>
-
-      <Tabs defaultValue="catalog" className="sandbox-tabs">
-        <TabsList variant="line" aria-label="Stripe sandbox data">
-          <TabsTrigger value="catalog">Catalog</TabsTrigger>
-          <TabsTrigger value="payments">Money Movement</TabsTrigger>
-          <TabsTrigger value="account">Account Readiness</TabsTrigger>
+      <Tabs defaultValue="flow" className="sandbox-tabs evidence-tabs">
+        <TabsList variant="line" aria-label="Stripe evidence views">
+          <TabsTrigger value="flow">Route</TabsTrigger>
+          <TabsTrigger value="objects">Stripe Objects</TabsTrigger>
+          <TabsTrigger value="readiness">Capability Gates</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="catalog">
-          <div className="sandbox-object-grid">
-            <ObjectCard
-              eyebrow="Stripe Product"
-              title={product?.name ?? "No Product"}
-              id={product?.id}
-              rows={[
-                ["Status", product?.active ? "Active" : "Unavailable"],
-                ["Type", "Service"],
-                ["Tax code", "Software as a service"],
-              ]}
+        <TabsContent value="flow" className="evidence-panel">
+          <div className="settlement-corridor">
+            <div className="corridor-legend">
+              <span>Authenticated Stripe object</span>
+              <span>Policy boundary</span>
+              <span>Simulated execution</span>
+            </div>
+            <div className="corridor-route">
+              <article className="corridor-node corridor-origin">
+                <span className="corridor-node-index num">01</span>
+                <p>Buyer Funding</p>
+                <strong>{intent ? money(intent.amount) : "No intent"}</strong>
+                <small>
+                  {intent?.paymentMethodTypes.join(" + ") ?? "Awaiting rail"}
+                </small>
+                {intent ? (
+                  <ObjectLink id={intent.id} path={`payments/${intent.id}`} />
+                ) : (
+                  <code>No PaymentIntent</code>
+                )}
+              </article>
+
+              <div
+                className="corridor-segment corridor-segment-in"
+                aria-hidden="true"
+              >
+                <span />
+                <i />
+              </div>
+
+              <article className="stripe-core-node">
+                <span className="stripe-core-halo" aria-hidden="true" />
+                <div className="stripe-core-symbol" aria-hidden="true">
+                  S
+                </div>
+                <p>Stripe Control Plane</p>
+                <strong>Fund · Risk · Monetize</strong>
+                <code translate="no">{snapshot.account?.id ?? "—"}</code>
+              </article>
+
+              <div
+                className="corridor-segment corridor-segment-out"
+                aria-hidden="true"
+              >
+                <span />
+                <i />
+              </div>
+
+              <article className="corridor-node corridor-destination">
+                <span className="corridor-node-index num">03</span>
+                <p>Supplier Delivery</p>
+                <strong>MXN / USDC</strong>
+                <small>Policy-selected provider</small>
+                <Badge variant="outline" className="simulation-badge">
+                  Simulation Boundary
+                </Badge>
+              </article>
+            </div>
+
+            <div className="corridor-policy">
+              <span className="corridor-node-index num">02</span>
+              <div>
+                <p>ROUTE policy engine</p>
+                <strong>Quote locked before funding</strong>
+              </div>
+              <span>Amount · fee · provider · expiry</span>
+            </div>
+
+            <div className="corridor-evidence">
+              <EvidenceDatum
+                label="Platform Balance"
+                value={`${money(snapshot.balance.availableUsdCents)} available · ${money(snapshot.balance.pendingUsdCents)} pending`}
+                id={snapshot.account?.id}
+                path="balance/overview"
+              />
+              <EvidenceDatum
+                label="Catalog"
+                value={product?.name ?? "No product"}
+                id={product?.id}
+                path={product ? `products/${product.id}` : undefined}
+              />
+              <EvidenceDatum
+                label="Recurring Revenue"
+                value={
+                  price?.unitAmount == null
+                    ? "No price"
+                    : `${money(price.unitAmount)} / ${price.interval ?? "period"}`
+                }
+                id={price?.id}
+                path={price ? `prices/${price.id}` : undefined}
+              />
+              <EvidenceDatum
+                label="Checkout"
+                value={
+                  checkout
+                    ? `${titleCase(checkout.mode)} · ${titleCase(checkout.status ?? "unknown")}`
+                    : "No session"
+                }
+                id={checkout?.id}
+                path={checkout ? `checkout/sessions/${checkout.id}` : undefined}
+              />
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="objects" className="evidence-panel">
+          <div className="object-ledger">
+            <header>
+              <span className="label accent-label">
+                Authenticated Object Index
+              </span>
+              <p>Open any identifier in Stripe Dashboard test mode.</p>
+            </header>
+            <LedgerRow
+              index="01"
+              type="PaymentIntent"
+              value={intent ? money(intent.amount) : "—"}
+              status={intent?.status ?? "Unavailable"}
+              id={intent?.id}
+              path={intent ? `payments/${intent.id}` : undefined}
             />
-            <ObjectCard
-              eyebrow="Recurring Price"
-              title={
-                price?.unitAmount == null
-                  ? "No Price"
-                  : `${money(price.unitAmount)} / ${price.interval ?? "period"}`
-              }
+            <LedgerRow
+              index="02"
+              type="Product"
+              value={product?.name ?? "—"}
+              status={product?.active ? "Active" : "Unavailable"}
+              id={product?.id}
+              path={product ? `products/${product.id}` : undefined}
+            />
+            <LedgerRow
+              index="03"
+              type="Price"
+              value={price?.unitAmount == null ? "—" : money(price.unitAmount)}
+              status={price?.active ? "Active" : "Unavailable"}
               id={price?.id}
-              rows={[
-                ["Nickname", price?.nickname ?? "—"],
-                ["Currency", price?.currency.toUpperCase() ?? "—"],
-                ["Tax", titleCase(price?.taxBehavior ?? "unspecified")],
-              ]}
+              path={price ? `prices/${price.id}` : undefined}
+            />
+            <LedgerRow
+              index="04"
+              type="Checkout Session"
+              value={checkout ? titleCase(checkout.mode) : "—"}
+              status={checkout?.status ?? "Unavailable"}
+              id={checkout?.id}
+              path={checkout ? `checkout/sessions/${checkout.id}` : undefined}
+            />
+            <LedgerRow
+              index="05"
+              type="Customer"
+              value={customer?.name ?? customer?.email ?? "Test customer"}
+              status="Test Mode"
+              id={customer?.id}
+              path={customer ? `customers/${customer.id}` : undefined}
             />
           </div>
         </TabsContent>
 
-        <TabsContent value="payments">
-          <Card className="nexus-card sandbox-table-card">
-            <CardHeader>
-              <CardTitle>
-                <h2>Latest Sandbox Objects</h2>
-              </CardTitle>
-              <p>Real Stripe test objects. No live money moved.</p>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Object</TableHead>
-                    <TableHead>Identifier</TableHead>
-                    <TableHead>Purpose</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Created</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {snapshot.paymentIntents.map((intent) => (
-                    <TableRow key={intent.id}>
-                      <TableCell>PaymentIntent</TableCell>
-                      <TableCell>
-                        <ObjectLink
-                          id={intent.id}
-                          path={`payments/${intent.id}`}
-                        />
-                      </TableCell>
-                      <TableCell>
-                        {money(intent.amount)} ·{" "}
-                        {intent.paymentMethodTypes.join(", ")}
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge status={intent.status} />
-                      </TableCell>
-                      <TableCell>{date(intent.created)}</TableCell>
-                    </TableRow>
-                  ))}
-                  {snapshot.checkoutSessions.map((session) => (
-                    <TableRow key={session.id}>
-                      <TableCell>Checkout Session</TableCell>
-                      <TableCell>
-                        <ObjectLink
-                          id={session.id}
-                          path={`checkout/sessions/${session.id}`}
-                        />
-                      </TableCell>
-                      <TableCell>{titleCase(session.mode)} commerce</TableCell>
-                      <TableCell>
-                        <StatusBadge status={session.status ?? "unknown"} />
-                      </TableCell>
-                      <TableCell>{date(session.created)}</TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="account">
-          <div className="readiness-grid">
-            <Readiness
-              label="API Authentication"
-              ready={snapshot.connected}
+        <TabsContent value="readiness" className="evidence-panel">
+          <div className="capability-gates">
+            <Gate
+              index="01"
+              title="API Authentication"
               detail="Test-mode secret key accepted"
+              ready={snapshot.connected}
             />
-            <Readiness
-              label="Account Details"
-              ready={snapshot.account?.detailsSubmitted ?? false}
+            <Gate
+              index="02"
+              title="Account Details"
               detail={`${snapshot.account?.country ?? "—"} · ${snapshot.account?.defaultCurrency?.toUpperCase() ?? "—"}`}
+              ready={snapshot.account?.detailsSubmitted ?? false}
             />
-            <Readiness
-              label="Charges"
+            <Gate
+              index="03"
+              title="Platform Charges"
+              detail="Required for marketplace payment execution"
               ready={snapshot.account?.chargesEnabled ?? false}
-              detail="Platform payment capability"
             />
-            <Readiness
-              label="Payouts"
+            <Gate
+              index="04"
+              title="Platform Payouts"
+              detail="Required for provider delivery execution"
               ready={snapshot.account?.payoutsEnabled ?? false}
-              detail="Platform payout capability"
             />
           </div>
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+function EvidenceDatum({
+  label,
+  value,
+  id,
+  path,
+}: {
+  label: string;
+  value: string;
+  id?: string;
+  path?: string;
+}) {
+  return (
+    <article>
+      <span>{label}</span>
+      <strong>{value}</strong>
+      {id && path ? (
+        <ObjectLink id={id} path={path} />
+      ) : (
+        <code>Unavailable</code>
+      )}
+    </article>
+  );
+}
+
+function LedgerRow({
+  index,
+  type,
+  value,
+  status,
+  id,
+  path,
+}: {
+  index: string;
+  type: string;
+  value: string;
+  status: string;
+  id?: string;
+  path?: string;
+}) {
+  return (
+    <article>
+      <span className="num">{index}</span>
+      <div>
+        <small>{type}</small>
+        <strong>{value}</strong>
+      </div>
+      <Badge variant="outline">{titleCase(status)}</Badge>
+      {id && path ? (
+        <ObjectLink id={id} path={path} />
+      ) : (
+        <code>Unavailable</code>
+      )}
+    </article>
+  );
+}
+
+function Gate({
+  index,
+  title,
+  detail,
+  ready,
+}: {
+  index: string;
+  title: string;
+  detail: string;
+  ready: boolean;
+}) {
+  return (
+    <article className={ready ? "gate-ready" : "gate-blocked"}>
+      <span className="num">{index}</span>
+      <span className="gate-icon">
+        {ready ? (
+          <Check aria-hidden="true" />
+        ) : (
+          <ShieldAlert aria-hidden="true" />
+        )}
+      </span>
+      <div>
+        <strong>{title}</strong>
+        <p>{detail}</p>
+      </div>
+      <Badge variant="outline">{ready ? "Open" : "Action Required"}</Badge>
+    </article>
   );
 }
 
@@ -315,97 +436,9 @@ function CompactSandbox({ snapshot }: { snapshot: StripeSandboxSnapshot }) {
         </div>
         <Button asChild variant="outline" className="sandbox-link">
           <Link href="/stripe">
-            Open Stripe Control Plane <ArrowRight aria-hidden="true" />
+            Enter the settlement layer <ArrowRight aria-hidden="true" />
           </Link>
         </Button>
-      </CardContent>
-    </Card>
-  );
-}
-
-function SandboxMetric({
-  icon: Icon,
-  label,
-  value,
-  detail,
-}: {
-  icon: typeof Boxes;
-  label: string;
-  value: string;
-  detail: string;
-}) {
-  return (
-    <Card className="nexus-card sandbox-metric">
-      <CardContent>
-        <Icon aria-hidden="true" />
-        <span>{label}</span>
-        <strong className="num">{value}</strong>
-        <small>{detail}</small>
-      </CardContent>
-    </Card>
-  );
-}
-
-function ObjectCard({
-  eyebrow,
-  title,
-  id,
-  rows,
-}: {
-  eyebrow: string;
-  title: string;
-  id?: string;
-  rows: Array<[string, string]>;
-}) {
-  return (
-    <Card className="nexus-card stripe-object-card">
-      <CardHeader>
-        <p className="label accent-label">{eyebrow}</p>
-        <CardTitle>
-          <h2>{title}</h2>
-        </CardTitle>
-        <code translate="no">{id ?? "No sandbox object"}</code>
-      </CardHeader>
-      <CardContent>
-        <dl>
-          {rows.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </CardContent>
-    </Card>
-  );
-}
-
-function Readiness({
-  label,
-  ready,
-  detail,
-}: {
-  label: string;
-  ready: boolean;
-  detail: string;
-}) {
-  return (
-    <Card className="nexus-card readiness-card">
-      <CardContent>
-        <span
-          className={ready ? "readiness-icon ready" : "readiness-icon blocked"}
-        >
-          {ready ? (
-            <CheckCircle2 aria-hidden="true" />
-          ) : (
-            <ServerCog aria-hidden="true" />
-          )}
-        </span>
-        <div>
-          <strong>{label}</strong>
-          <p>{detail}</p>
-        </div>
-        <Badge variant="outline">{ready ? "Ready" : "Action Required"}</Badge>
       </CardContent>
     </Card>
   );
@@ -422,14 +455,6 @@ function ObjectLink({ id, path }: { id: string; path: string }) {
     >
       {id} <ExternalLink aria-hidden="true" />
     </a>
-  );
-}
-
-function StatusBadge({ status }: { status: string }) {
-  return (
-    <Badge variant="outline" className="object-status">
-      {titleCase(status)}
-    </Badge>
   );
 }
 
@@ -450,6 +475,7 @@ function money(cents: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
+    maximumFractionDigits: 0,
   }).format(cents / 100);
 }
 
@@ -459,15 +485,6 @@ function time(value: string): string {
     minute: "2-digit",
     second: "2-digit",
   }).format(new Date(value));
-}
-
-function date(unix: number): string {
-  return new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(new Date(unix * 1000));
 }
 
 function titleCase(value: string): string {
