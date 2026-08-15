@@ -30,6 +30,16 @@ describe("Stripe webhook event mapping", () => {
     expect(guard.accept("evt_demo")).toBe(true);
     expect(guard.accept("evt_demo")).toBe(false);
   });
+
+  test("bounds replay memory under sustained event volume", () => {
+    const guard = new EventReplayGuard(2);
+
+    expect(guard.accept("evt_1")).toBe(true);
+    expect(guard.accept("evt_2")).toBe(true);
+    expect(guard.accept("evt_3")).toBe(true);
+    expect(guard.size).toBe(2);
+    expect(guard.accept("evt_1")).toBe(true);
+  });
 });
 
 function event(type: string) {

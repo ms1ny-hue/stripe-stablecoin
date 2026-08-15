@@ -12,7 +12,9 @@ export type SettlementState =
   | "refunded"
   | "cancelled";
 
-const transitions: Readonly<Record<SettlementState, readonly SettlementState[]>> = {
+const transitions: Readonly<
+  Record<SettlementState, readonly SettlementState[]>
+> = {
   draft: ["quoting", "cancelled"],
   quoting: ["route_locked", "cancelled"],
   route_locked: ["funding_pending", "quoting", "cancelled"],
@@ -43,8 +45,15 @@ export function idempotencyKey(
   operation: string,
   attempt: number,
 ): string {
-  if (!settlementId || !operation || !Number.isSafeInteger(attempt) || attempt < 1) {
-    throw new Error("Idempotency keys require an ID, operation, and positive attempt");
+  if (
+    !settlementId ||
+    !operation ||
+    !Number.isSafeInteger(attempt) ||
+    attempt < 1
+  ) {
+    throw new Error(
+      "Idempotency keys require an ID, operation, and positive attempt",
+    );
   }
 
   return `${settlementId}:${operation}:${attempt}`;
@@ -83,18 +92,22 @@ const demoSteps: readonly Pick<SettlementTimelineEntry, "state" | "label">[] = [
   { state: "reconciled", label: "Settlement reconciled" },
 ];
 
-export function buildDemoSettlement(input: DemoSettlementInput): DemoSettlement {
+export function buildDemoSettlement(
+  input: DemoSettlementInput,
+): DemoSettlement {
   const timeline = Object.freeze(
     demoSteps.map((step, index) =>
       Object.freeze({
         ...step,
-        occurredAt: new Date(input.createdAt.getTime() + index * 7_000).toISOString(),
+        occurredAt: new Date(
+          input.createdAt.getTime() + index * 7_000,
+        ).toISOString(),
       }),
     ),
   );
 
   return Object.freeze({
-    id: `set_${input.invoiceReference.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`,
+    id: settlementId(input.invoiceReference, input.quoteId),
     quoteId: input.quoteId,
     invoiceReference: input.invoiceReference,
     supplierName: input.supplierName,
@@ -102,4 +115,16 @@ export function buildDemoSettlement(input: DemoSettlementInput): DemoSettlement 
     mode: "simulated_provider",
     timeline,
   });
+}
+
+function settlementId(invoiceReference: string, quoteId: string): string {
+  const reference = invoiceReference
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "");
+  const uniqueQuotePart = quoteId.match(
+    /_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})_[^_]+$/i,
+  )?.[1];
+
+  return `set_${reference || "demo"}${uniqueQuotePart ? `_${uniqueQuotePart}` : ""}`;
 }

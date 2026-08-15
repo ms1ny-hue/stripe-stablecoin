@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { PROVIDERS } from "@/lib/marketplace/providers";
+import { observeRequest } from "@/lib/observability";
 import { getStripe } from "@/lib/stripe";
 
 export const runtime = "nodejs";
@@ -11,7 +12,13 @@ const Body = z.object({
   country: z.enum(["US", "MX"]),
 });
 
-export async function POST(request: Request) {
+export function POST(request: Request) {
+  return observeRequest("/api/stripe/providers", request, () =>
+    handlePost(request),
+  );
+}
+
+async function handlePost(request: Request) {
   let body: z.infer<typeof Body>;
   try {
     body = Body.parse(await request.json());

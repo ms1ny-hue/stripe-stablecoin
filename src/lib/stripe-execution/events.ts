@@ -29,11 +29,30 @@ const stateByEvent: Readonly<Record<string, SettlementState>> = {
 
 export class EventReplayGuard {
   readonly #processed = new Set<string>();
+  readonly #maxEntries: number;
+
+  constructor(maxEntries = 20_000) {
+    if (!Number.isSafeInteger(maxEntries) || maxEntries < 1) {
+      throw new RangeError("Replay guard capacity must be a positive integer");
+    }
+    this.#maxEntries = maxEntries;
+  }
 
   accept(eventId: string): boolean {
     if (this.#processed.has(eventId)) return false;
     this.#processed.add(eventId);
+    while (this.#processed.size > this.#maxEntries) {
+      const oldestEventId = this.#processed.values().next().value as
+        | string
+        | undefined;
+      if (!oldestEventId) break;
+      this.#processed.delete(oldestEventId);
+    }
     return true;
+  }
+
+  get size(): number {
+    return this.#processed.size;
   }
 }
 

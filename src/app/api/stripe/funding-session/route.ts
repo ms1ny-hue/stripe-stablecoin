@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getStoredQuote } from "@/lib/marketplace/quote-store";
+import { observeRequest } from "@/lib/observability";
 import { buildFundingSessionPlan } from "@/lib/stripe-execution/plan";
 import { dashboardUrl, getStripe, providerAccountId } from "@/lib/stripe";
 
@@ -11,7 +12,13 @@ const Body = z.object({
   buyerEmail: z.email(),
 });
 
-export async function POST(request: Request) {
+export function POST(request: Request) {
+  return observeRequest("/api/stripe/funding-session", request, () =>
+    handlePost(request),
+  );
+}
+
+async function handlePost(request: Request) {
   let body: z.infer<typeof Body>;
   try {
     body = Body.parse(await request.json());

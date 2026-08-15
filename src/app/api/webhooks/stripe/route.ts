@@ -4,13 +4,20 @@ import {
   EventReplayGuard,
   mapStripeEvent,
 } from "@/lib/stripe-execution/events";
+import { observeRequest } from "@/lib/observability";
 import { getStripe } from "@/lib/stripe";
 
 export const runtime = "nodejs";
 
 const replayGuard = new EventReplayGuard();
 
-export async function POST(request: Request) {
+export function POST(request: Request) {
+  return observeRequest("/api/webhooks/stripe", request, () =>
+    handlePost(request),
+  );
+}
+
+async function handlePost(request: Request) {
   const signature = request.headers.get("stripe-signature");
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!signature || !secret) {

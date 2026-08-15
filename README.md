@@ -32,6 +32,8 @@ The primary test scenario routes a $25,000 invoice in under 60 seconds at less t
 | `src/app/api/stripe/subscription`     | Billing Checkout with automatic Tax                                            |
 | `src/app/api/webhooks/stripe`         | Raw-body signature verification and replay protection                          |
 | `src/lib/feeds.ts`                    | Public FX, USDC, and Base gas feeds with typed fallbacks                       |
+| `src/lib/observability.ts`            | Correlated structured request logs without payload or secret logging           |
+| `scripts/pressure-test.mjs`           | Concurrent quote and idempotent-settlement pressure harness                    |
 
 Quote snapshots are held in process for this test-mode prototype. Production requires durable storage before horizontal scaling.
 
@@ -69,6 +71,14 @@ pnpm typecheck
 pnpm lint
 pnpm build
 ```
+
+With the development server running, reproduce the concurrency gate:
+
+```bash
+pnpm pressure -- --requests=500 --concurrency=50
+```
+
+The harness fails on any non-success response, route above 100 bps, route above the 60-second SLA, or divergent concurrent receipt.
 
 ## Deterministic scenarios
 

@@ -49,3 +49,61 @@ test("rejects fractional cents", async () => {
 
   expect(response.status).toBe(422);
 });
+
+test.each([
+  [
+    "zero amount",
+    { amountUsd: "0", deliveryCurrency: "MXN", fundingRail: "ach" },
+    409,
+  ],
+  [
+    "negative amount",
+    { amountUsd: "-1", deliveryCurrency: "MXN", fundingRail: "ach" },
+    422,
+  ],
+  [
+    "scientific notation",
+    { amountUsd: "2.5e4", deliveryCurrency: "MXN", fundingRail: "ach" },
+    422,
+  ],
+  [
+    "unsupported currency",
+    { amountUsd: "25000", deliveryCurrency: "EUR", fundingRail: "ach" },
+    422,
+  ],
+  [
+    "unsupported rail",
+    { amountUsd: "25000", deliveryCurrency: "MXN", fundingRail: "card" },
+    422,
+  ],
+  [
+    "oversized reference",
+    {
+      invoiceReference: "x".repeat(81),
+      amountUsd: "25000",
+      deliveryCurrency: "MXN",
+      fundingRail: "ach",
+    },
+    422,
+  ],
+])("handles the %s boundary", async (_name, body, expectedStatus) => {
+  const response = await POST(
+    new Request("http://localhost/api/quotes", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  );
+
+  expect(response.status).toBe(expectedStatus);
+});
+
+test("rejects malformed JSON", async () => {
+  const response = await POST(
+    new Request("http://localhost/api/quotes", {
+      method: "POST",
+      body: "{",
+    }),
+  );
+
+  expect(response.status).toBe(422);
+});

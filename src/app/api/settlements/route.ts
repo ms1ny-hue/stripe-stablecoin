@@ -5,6 +5,7 @@ import {
   getStoredQuote,
 } from "@/lib/marketplace/quote-store";
 import { buildDemoSettlement } from "@/lib/marketplace/settlement";
+import { observeRequest } from "@/lib/observability";
 
 export const runtime = "nodejs";
 
@@ -12,7 +13,11 @@ const Body = z.object({
   quoteId: z.string().trim().min(1).max(160),
 });
 
-export async function POST(request: Request) {
+export function POST(request: Request) {
+  return observeRequest("/api/settlements", request, () => handlePost(request));
+}
+
+async function handlePost(request: Request) {
   let body: z.infer<typeof Body>;
   try {
     body = Body.parse(await request.json());

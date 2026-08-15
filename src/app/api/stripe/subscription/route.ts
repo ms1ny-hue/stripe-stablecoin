@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { observeRequest } from "@/lib/observability";
 import { buildSubscriptionSessionPlan } from "@/lib/stripe-execution/plan";
 import { dashboardUrl, getStripe } from "@/lib/stripe";
 
@@ -10,7 +11,13 @@ const Body = z.object({
   buyerReference: z.string().trim().min(1).max(120),
 });
 
-export async function POST(request: Request) {
+export function POST(request: Request) {
+  return observeRequest("/api/stripe/subscription", request, () =>
+    handlePost(request),
+  );
+}
+
+async function handlePost(request: Request) {
   let body: z.infer<typeof Body>;
   try {
     body = Body.parse(await request.json());

@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/tsc.tsbuildinfo",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:cov": "vitest run --coverage"
+    "test:cov": "vitest run --coverage",
+    "pressure": "node scripts/pressure-test.mjs"
   },
   "dependencies": {
     "geist": "^1.7.2",

@@ -6,6 +6,7 @@ import { quoteProviders } from "@/lib/marketplace/providers";
 import { storeQuote } from "@/lib/marketplace/quote-store";
 import { selectRoute } from "@/lib/marketplace/routing";
 import type { ProviderQuote } from "@/lib/marketplace/types";
+import { observeRequest } from "@/lib/observability";
 import { usd } from "@/lib/stablecoin";
 
 export const runtime = "nodejs";
@@ -23,7 +24,11 @@ const Body = z.object({
   fundingRail: z.enum(["ach", "usdc"]),
 });
 
-export async function POST(request: Request) {
+export function POST(request: Request) {
+  return observeRequest("/api/quotes", request, () => handlePost(request));
+}
+
+async function handlePost(request: Request) {
   const parsed = await parseRequest(request);
   if (!parsed.success) return parsed.response;
 
@@ -54,15 +59,13 @@ export async function POST(request: Request) {
         ? "live"
         : "fallback";
 
-    for (const quote of quotes) {
-      storeQuote({
-        quote,
-        invoiceReference: parsed.data.invoiceReference,
-        supplierName: parsed.data.supplierName,
-        createdAt: now.toISOString(),
-        marketMode,
-      });
-    }
+    storeQuote({
+      quote: decision.selected,
+      invoiceReference: parsed.data.invoiceReference,
+      supplierName: parsed.data.supplierName,
+      createdAt: now.toISOString(),
+      marketMode,
+    });
 
     return NextResponse.json({
       selected: serializeQuote(decision.selected),
@@ -110,7 +113,7 @@ async function parseRequest(request: Request) {
 
 function invoiceIdFrom(reference: string): string {
   const slug = reference.toLowerCase().replace(/[^a-z0-9]+/g, "_");
-  return `inv_${slug.replace(/^_+|_+$/g, "") || "demo"}`;
+  return `${slug.replace(/^_+|_+$/g, "") || "demo"}_${crypto.randomUUID()}`;
 }
 
 function serializeQuote(quote: ProviderQuote) {
