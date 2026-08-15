@@ -47,3 +47,6 @@ next-env.d.ts
 
 # local Superpowers visual companion state
 .superpowers/
+
+# local feature worktrees
+.worktrees/
