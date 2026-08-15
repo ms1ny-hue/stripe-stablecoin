@@ -36,3 +36,43 @@ test("emits structured lifecycle logs without request payloads", async () => {
     status: 201,
   });
 });
+
+test("logs Error failures and preserves the thrown value", async () => {
+  vi.stubEnv("NODE_ENV", "development");
+  const errorLog = vi
+    .spyOn(console, "error")
+    .mockImplementation(() => undefined);
+  const failure = new Error("provider unavailable");
+
+  await expect(
+    observeRequest(
+      "/api/test",
+      new Request("http://localhost/api/test"),
+      async () => {
+        throw failure;
+      },
+    ),
+  ).rejects.toBe(failure);
+  expect(JSON.parse(String(errorLog.mock.calls[0][0]))).toMatchObject({
+    level: "error",
+    message: "request_failed",
+    error: "provider unavailable",
+  });
+});
+
+test("normalizes non-Error failures", async () => {
+  vi.stubEnv("NODE_ENV", "development");
+  const errorLog = vi
+    .spyOn(console, "error")
+    .mockImplementation(() => undefined);
+  await expect(
+    observeRequest(
+      "/api/test",
+      new Request("http://localhost/api/test"),
+      async () => Promise.reject("offline"),
+    ),
+  ).rejects.toBe("offline");
+  expect(JSON.parse(String(errorLog.mock.calls[0][0])).error).toBe(
+    "Unknown error",
+  );
+});

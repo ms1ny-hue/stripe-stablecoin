@@ -1,4 +1,4 @@
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 
 const stripe = {
   account: {
@@ -101,6 +101,23 @@ const stripe = {
 vi.mock("@/lib/stripe", () => ({ getStripe: () => stripe }));
 
 import { GET } from "./route";
+import { clearLocalDurableState } from "@/lib/storage/durable-store";
+
+beforeEach(() => {
+  clearLocalDurableState();
+  for (const service of [
+    stripe.account.retrieve,
+    stripe.balance.retrieve,
+    stripe.products.list,
+    stripe.prices.list,
+    stripe.customers.list,
+    stripe.paymentIntents.list,
+    stripe.checkout.sessions.list,
+    stripe.subscriptions.list,
+  ]) {
+    service.mockClear();
+  }
+});
 
 test("returns only safe authenticated sandbox evidence", async () => {
   const response = await GET();
@@ -125,4 +142,18 @@ test("returns only safe authenticated sandbox evidence", async () => {
   });
   expect(JSON.stringify(body)).not.toContain("secret");
   expect(JSON.stringify(body)).not.toContain("sk_test");
+});
+
+test("coalesces concurrent evidence requests into one Stripe fan-out", async () => {
+  const responses = await Promise.all(Array.from({ length: 20 }, () => GET()));
+
+  expect(responses.every((response) => response.status === 200)).toBe(true);
+  expect(stripe.account.retrieve).toHaveBeenCalledTimes(1);
+  expect(stripe.balance.retrieve).toHaveBeenCalledTimes(1);
+  expect(stripe.products.list).toHaveBeenCalledTimes(1);
+  expect(stripe.prices.list).toHaveBeenCalledTimes(1);
+  expect(stripe.customers.list).toHaveBeenCalledTimes(1);
+  expect(stripe.paymentIntents.list).toHaveBeenCalledTimes(1);
+  expect(stripe.checkout.sessions.list).toHaveBeenCalledTimes(1);
+  expect(stripe.subscriptions.list).toHaveBeenCalledTimes(1);
 });

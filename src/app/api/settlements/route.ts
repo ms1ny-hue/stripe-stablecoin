@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import {
-  deleteStoredQuote,
-  getStoredQuote,
-} from "@/lib/marketplace/quote-store";
+import { enforceRateLimit, rejectCrossOriginMutation } from "@/lib/api-guard";
+import { loadQuote, removeQuote } from "@/lib/marketplace/quote-store";
+import { persistReceipt } from "@/lib/marketplace/receipt-store";
 import { buildDemoSettlement } from "@/lib/marketplace/settlement";
 import { observeRequest } from "@/lib/observability";
 
@@ -18,6 +17,10 @@ export function POST(request: Request) {
 }
 
 async function handlePost(request: Request) {
+  const rejected =
+    rejectCrossOriginMutation(request) ??
+    (await enforceRateLimit(request, "settlements", 60));
+  if (rejected) return rejected;
   let body: z.infer<typeof Body>;
   try {
     body = Body.parse(await request.json());
@@ -31,12 +34,12 @@ async function handlePost(request: Request) {
     );
   }
 
-  const stored = getStoredQuote(body.quoteId);
+  const stored = await loadQuote(body.quoteId);
   if (!stored) {
     return NextResponse.json({ error: "Unknown quote" }, { status: 404 });
   }
   if (Date.parse(stored.quote.expiresAt) <= Date.now()) {
-    deleteStoredQuote(body.quoteId);
+    await removeQuote(body.quoteId);
     return NextResponse.json({ error: "Quote expired" }, { status: 410 });
   }
 
@@ -47,27 +50,26 @@ async function handlePost(request: Request) {
     createdAt: new Date(stored.createdAt),
   });
 
-  return NextResponse.json(
-    {
-      ...receipt,
-      amountUsdCents: stored.quote.amountUsdCents.toString(),
-      deliveredAmountMinor: stored.quote.deliveredAmountMinor.toString(),
-      deliveryCurrency: stored.quote.deliveryCurrency,
-      fundingRail: stored.quote.fundingRail,
-      providerId: stored.quote.providerId,
-      providerName: stored.quote.providerName,
-      totalCostUsdCents: stored.quote.totalCostUsdCents.toString(),
-      totalCostBps: stored.quote.totalCostBps,
-      settlementSeconds: stored.quote.settlementSeconds,
-      quoteExpiresAt: stored.quote.expiresAt,
-      providerMode: "simulated",
-      stripeMode: "test",
-      auditReferences: [
-        stored.quote.id,
-        `${receipt.id}:fund:1`,
-        `${receipt.id}:deliver:1`,
-      ],
-    },
-    { status: 201 },
-  );
+  const responseBody = {
+    ...receipt,
+    amountUsdCents: stored.quote.amountUsdCents.toString(),
+    deliveredAmountMinor: stored.quote.deliveredAmountMinor.toString(),
+    deliveryCurrency: stored.quote.deliveryCurrency,
+    fundingRail: stored.quote.fundingRail,
+    providerId: stored.quote.providerId,
+    providerName: stored.quote.providerName,
+    totalCostUsdCents: stored.quote.totalCostUsdCents.toString(),
+    totalCostBps: stored.quote.totalCostBps,
+    settlementSeconds: stored.quote.settlementSeconds,
+    quoteExpiresAt: stored.quote.expiresAt,
+    providerMode: "simulated",
+    stripeMode: "test",
+    auditReferences: [
+      stored.quote.id,
+      `${receipt.id}:fund:1`,
+      `${receipt.id}:deliver:1`,
+    ],
+  };
+  await persistReceipt(receipt.id, responseBody);
+  return NextResponse.json(responseBody, { status: 201 });
 }

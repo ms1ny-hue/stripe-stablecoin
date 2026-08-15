@@ -12,7 +12,11 @@ export async function GET() {
   ]);
   return NextResponse.json(
     { market, stripe: stripeData },
-    { headers: { "cache-control": "public, s-maxage=30, stale-while-revalidate=60" } },
+    {
+      headers: {
+        "cache-control": "public, s-maxage=30, stale-while-revalidate=60",
+      },
+    },
   );
 }
 

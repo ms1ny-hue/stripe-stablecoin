@@ -34,6 +34,7 @@ Current local branch is the default branch, already synced with origin.
 ## 4. Digest
 
 Append a dated section to `.claude/logs/DIGEST.md` (create if missing) with:
+
 - Sweep result (test/lint/typecheck pass or fail).
 - PRs opened tonight (with URLs).
 - Major deps held for manual review.

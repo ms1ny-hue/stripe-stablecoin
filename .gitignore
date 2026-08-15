@@ -51,3 +51,4 @@ next-env.d.ts
 
 # local feature worktrees
 .worktrees/
+.env*.local

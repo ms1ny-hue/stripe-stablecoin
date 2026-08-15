@@ -15,8 +15,10 @@ vi.mock("@/lib/stripe", () => ({
 }));
 
 import { POST } from "./route";
+import { clearLocalDurableState } from "@/lib/storage/durable-store";
 
 afterEach(() => {
+  clearLocalDurableState();
   vi.unstubAllEnvs();
   constructEvent.mockClear();
 });

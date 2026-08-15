@@ -1,4 +1,10 @@
 import type { ProviderQuote } from "./types";
+import {
+  clearLocalDurableState,
+  deleteDurableJson,
+  readDurableJson,
+  writeDurableJson,
+} from "@/lib/storage/durable-store";
 
 export interface StoredQuote {
   readonly quote: ProviderQuote;
@@ -26,12 +32,38 @@ export function getStoredQuote(quoteId: string): StoredQuote | undefined {
   return quotes.get(quoteId);
 }
 
+export async function persistQuote(snapshot: StoredQuote): Promise<void> {
+  storeQuote(snapshot);
+  await writeDurableJson(
+    quoteKey(snapshot.quote.id),
+    snapshot,
+    snapshot.quote.expiresAt,
+  );
+}
+
+export async function loadQuote(
+  quoteId: string,
+): Promise<StoredQuote | undefined> {
+  const durable = await readDurableJson<StoredQuote>(quoteKey(quoteId));
+  if (durable) {
+    storeQuote(durable);
+    return durable;
+  }
+  return getStoredQuote(quoteId);
+}
+
 export function deleteStoredQuote(quoteId: string): void {
   quotes.delete(quoteId);
 }
 
+export async function removeQuote(quoteId: string): Promise<void> {
+  deleteStoredQuote(quoteId);
+  await deleteDurableJson(quoteKey(quoteId));
+}
+
 export function clearStoredQuotes(): void {
   quotes.clear();
+  clearLocalDurableState();
 }
 
 export function storedQuoteCount(): number {
@@ -44,4 +76,8 @@ function pruneExpiredQuotes(now: Date): void {
       quotes.delete(quoteId);
     }
   }
+}
+
+function quoteKey(quoteId: string): string {
+  return `quote:${quoteId}`;
 }

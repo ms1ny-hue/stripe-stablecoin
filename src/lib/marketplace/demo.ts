@@ -127,7 +127,9 @@ export const DASHBOARD_SUMMARY = Object.freeze({
 export function findDemoQuote(quoteId: string): ProviderQuote | undefined {
   return DEMO_SETTLEMENTS.map((settlement) =>
     quoteProviders({
-      invoiceId: quoteId.replace(/^quote_/, "").replace(/_(atlas|norte|quanta)$/, ""),
+      invoiceId: quoteId
+        .replace(/^quote_/, "")
+        .replace(/_(atlas|norte|quanta)$/, ""),
       amountUsdCents: settlement.amountUsdCents,
       deliveryCurrency: settlement.deliveryCurrency,
       fundingRail: settlement.fundingRail,

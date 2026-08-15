@@ -39,6 +39,7 @@
 ### Task 1: Define the marketplace domain
 
 **Files:**
+
 - Create: `src/lib/marketplace/types.ts`
 - Create: `src/lib/marketplace/providers.test.ts`
 - Create: `src/lib/marketplace/providers.ts`
@@ -62,7 +63,9 @@ describe("quoteProviders", () => {
 
     expect(PROVIDERS).toHaveLength(3);
     expect(quotes).toHaveLength(2);
-    expect(quotes.every((quote) => quote.expiresAt === "2026-08-14T12:01:00.000Z")).toBe(true);
+    expect(
+      quotes.every((quote) => quote.expiresAt === "2026-08-14T12:01:00.000Z"),
+    ).toBe(true);
     expect(quotes.every((quote) => quote.deliveredAmountMinor > 0n)).toBe(true);
   });
 });
@@ -136,28 +139,84 @@ Create `PROVIDERS` with Atlas, Norte, and Quanta. Give each provider distinct fe
 import type { Provider, ProviderQuote, QuoteRequest } from "./types";
 
 export const PROVIDERS: readonly Provider[] = [
-  { id: "atlas", name: "Atlas Settlement", status: "healthy", supportedFundingRails: ["ach", "usdc"], supportedDeliveryCurrencies: ["MXN", "USDC"], minUsdCents: 50_000n, maxUsdCents: 10_000_000n, feeBps: 58, fixedFeeUsdCents: 150n, settlementSeconds: 42, reliabilityBps: 9985 },
-  { id: "norte", name: "Norte Liquidity", status: "healthy", supportedFundingRails: ["usdc"], supportedDeliveryCurrencies: ["MXN", "USDC"], minUsdCents: 100_000n, maxUsdCents: 25_000_000n, feeBps: 66, fixedFeeUsdCents: 75n, settlementSeconds: 28, reliabilityBps: 9972 },
-  { id: "quanta", name: "Quanta FX", status: "healthy", supportedFundingRails: ["ach"], supportedDeliveryCurrencies: ["MXN"], minUsdCents: 25_000n, maxUsdCents: 50_000_000n, feeBps: 51, fixedFeeUsdCents: 300n, settlementSeconds: 180, reliabilityBps: 9991 },
+  {
+    id: "atlas",
+    name: "Atlas Settlement",
+    status: "healthy",
+    supportedFundingRails: ["ach", "usdc"],
+    supportedDeliveryCurrencies: ["MXN", "USDC"],
+    minUsdCents: 50_000n,
+    maxUsdCents: 10_000_000n,
+    feeBps: 58,
+    fixedFeeUsdCents: 150n,
+    settlementSeconds: 42,
+    reliabilityBps: 9985,
+  },
+  {
+    id: "norte",
+    name: "Norte Liquidity",
+    status: "healthy",
+    supportedFundingRails: ["usdc"],
+    supportedDeliveryCurrencies: ["MXN", "USDC"],
+    minUsdCents: 100_000n,
+    maxUsdCents: 25_000_000n,
+    feeBps: 66,
+    fixedFeeUsdCents: 75n,
+    settlementSeconds: 28,
+    reliabilityBps: 9972,
+  },
+  {
+    id: "quanta",
+    name: "Quanta FX",
+    status: "healthy",
+    supportedFundingRails: ["ach"],
+    supportedDeliveryCurrencies: ["MXN"],
+    minUsdCents: 25_000n,
+    maxUsdCents: 50_000_000n,
+    feeBps: 51,
+    fixedFeeUsdCents: 300n,
+    settlementSeconds: 180,
+    reliabilityBps: 9991,
+  },
 ];
 
-export function quoteProviders(request: QuoteRequest): readonly ProviderQuote[] {
+export function quoteProviders(
+  request: QuoteRequest,
+): readonly ProviderQuote[] {
   return PROVIDERS.filter((provider) => provider.status !== "offline")
-    .filter((provider) => provider.supportedFundingRails.includes(request.fundingRail))
-    .filter((provider) => provider.supportedDeliveryCurrencies.includes(request.deliveryCurrency))
-    .filter((provider) => request.amountUsdCents >= provider.minUsdCents && request.amountUsdCents <= provider.maxUsdCents)
+    .filter((provider) =>
+      provider.supportedFundingRails.includes(request.fundingRail),
+    )
+    .filter((provider) =>
+      provider.supportedDeliveryCurrencies.includes(request.deliveryCurrency),
+    )
+    .filter(
+      (provider) =>
+        request.amountUsdCents >= provider.minUsdCents &&
+        request.amountUsdCents <= provider.maxUsdCents,
+    )
     .map((provider) => createQuote(provider, request));
 }
 
 function createQuote(provider: Provider, request: QuoteRequest): ProviderQuote {
-  const variableFee = (request.amountUsdCents * BigInt(provider.feeBps)) / 10_000n;
+  const variableFee =
+    (request.amountUsdCents * BigInt(provider.feeBps)) / 10_000n;
   const providerFeeUsdCents = variableFee + provider.fixedFeeUsdCents;
   const platformFeeUsdCents = (request.amountUsdCents * 15n) / 10_000n;
-  const netUsdCents = request.amountUsdCents - providerFeeUsdCents - platformFeeUsdCents;
-  const deliveredAmountMinor = request.deliveryCurrency === "MXN"
-    ? BigInt(Math.round(Number(netUsdCents) * request.market.usdMxn))
-    : BigInt(Math.round((Number(netUsdCents) / 100 / request.market.usdcUsd) * 1_000_000));
-  const totalCostBps = Number(((providerFeeUsdCents + platformFeeUsdCents) * 10_000n) / request.amountUsdCents);
+  const netUsdCents =
+    request.amountUsdCents - providerFeeUsdCents - platformFeeUsdCents;
+  const deliveredAmountMinor =
+    request.deliveryCurrency === "MXN"
+      ? BigInt(Math.round(Number(netUsdCents) * request.market.usdMxn))
+      : BigInt(
+          Math.round(
+            (Number(netUsdCents) / 100 / request.market.usdcUsd) * 1_000_000,
+          ),
+        );
+  const totalCostBps = Number(
+    ((providerFeeUsdCents + platformFeeUsdCents) * 10_000n) /
+      request.amountUsdCents,
+  );
 
   return {
     id: `quote_${request.invoiceId}_${provider.id}`,
@@ -193,6 +252,7 @@ git commit -m "feat: add settlement provider domain"
 ### Task 2: Select the best eligible route
 
 **Files:**
+
 - Create: `src/lib/marketplace/routing.test.ts`
 - Create: `src/lib/marketplace/routing.ts`
 
@@ -203,7 +263,13 @@ import { describe, expect, test } from "vitest";
 import { selectRoute } from "./routing";
 import type { ProviderQuote, RoutingPolicy } from "./types";
 
-function quote(id: string, totalCostBps: number, settlementSeconds: number, reliabilityBps: number, expiresAt = "2026-08-14T12:01:00Z"): ProviderQuote {
+function quote(
+  id: string,
+  totalCostBps: number,
+  settlementSeconds: number,
+  reliabilityBps: number,
+  expiresAt = "2026-08-14T12:01:00Z",
+): ProviderQuote {
   return {
     id,
     invoiceId: "inv_demo",
@@ -231,12 +297,19 @@ const policy: RoutingPolicy = {
 
 test("selects the lowest scored eligible route", () => {
   const quotes = [quote("fast", 72, 28, 9970), quote("best", 68, 42, 9985)];
-  expect(selectRoute(quotes, policy, new Date("2026-08-14T12:00:30Z")).selected.id).toBe("best");
+  expect(
+    selectRoute(quotes, policy, new Date("2026-08-14T12:00:30Z")).selected.id,
+  ).toBe("best");
 });
 
 test("rejects expired and policy-ineligible quotes", () => {
-  const quotes = [quote("expired", 40, 20, 9999, "2026-08-14T11:59:59Z"), quote("expensive", 120, 20, 9999)];
-  expect(() => selectRoute(quotes, policy, new Date("2026-08-14T12:00:30Z"))).toThrow("No eligible route");
+  const quotes = [
+    quote("expired", 40, 20, 9999, "2026-08-14T11:59:59Z"),
+    quote("expensive", 120, 20, 9999),
+  ];
+  expect(() =>
+    selectRoute(quotes, policy, new Date("2026-08-14T12:00:30Z")),
+  ).toThrow("No eligible route");
 });
 ```
 
@@ -270,8 +343,13 @@ export interface RouteDecision {
 ```typescript
 import type { ProviderQuote, RouteDecision, RoutingPolicy } from "./types";
 
-export function selectRoute(quotes: readonly ProviderQuote[], policy: RoutingPolicy, now: Date): RouteDecision {
-  const eligible = quotes.filter((quote) => Date.parse(quote.expiresAt) > now.getTime())
+export function selectRoute(
+  quotes: readonly ProviderQuote[],
+  policy: RoutingPolicy,
+  now: Date,
+): RouteDecision {
+  const eligible = quotes
+    .filter((quote) => Date.parse(quote.expiresAt) > now.getTime())
     .filter((quote) => quote.totalCostBps <= policy.maxTotalCostBps)
     .filter((quote) => quote.settlementSeconds <= policy.maxSettlementSeconds)
     .filter((quote) => quote.reliabilityBps >= policy.minReliabilityBps)
@@ -279,7 +357,12 @@ export function selectRoute(quotes: readonly ProviderQuote[], policy: RoutingPol
 
   const [selected, ...alternatives] = eligible;
   if (!selected) throw new Error("No eligible route");
-  return { selected, alternatives, reason: "Lowest policy-adjusted cost", decidedAt: now.toISOString() };
+  return {
+    selected,
+    alternatives,
+    reason: "Lowest policy-adjusted cost",
+    decidedAt: now.toISOString(),
+  };
 }
 
 function score(quote: ProviderQuote): number {
@@ -305,6 +388,7 @@ git commit -m "feat: add policy-based settlement routing"
 ### Task 3: Enforce settlement state and idempotency
 
 **Files:**
+
 - Create: `src/lib/marketplace/settlement.test.ts`
 - Create: `src/lib/marketplace/settlement.ts`
 - Create: `src/lib/marketplace/demo.ts`
@@ -317,12 +401,16 @@ import { advanceSettlement, idempotencyKey } from "./settlement";
 
 test("allows the defined happy path", () => {
   expect(advanceSettlement("draft", "quoting")).toBe("quoting");
-  expect(advanceSettlement("route_locked", "funding_pending")).toBe("funding_pending");
+  expect(advanceSettlement("route_locked", "funding_pending")).toBe(
+    "funding_pending",
+  );
   expect(advanceSettlement("delivered", "reconciled")).toBe("reconciled");
 });
 
 test("rejects a silent provider reroute after funding", () => {
-  expect(() => advanceSettlement("funded", "route_locked")).toThrow("Invalid settlement transition");
+  expect(() => advanceSettlement("funded", "route_locked")).toThrow(
+    "Invalid settlement transition",
+  );
 });
 
 test("builds deterministic mutation keys", () => {
@@ -339,7 +427,19 @@ Expected: FAIL because `settlement.ts` does not exist.
 - [ ] **Step 3: Implement the state graph and demo records**
 
 ```typescript
-export type SettlementState = "draft" | "quoting" | "route_locked" | "funding_pending" | "funded" | "delivery_pending" | "delivered" | "reconciled" | "funding_failed" | "delivery_failed" | "refunded" | "cancelled";
+export type SettlementState =
+  | "draft"
+  | "quoting"
+  | "route_locked"
+  | "funding_pending"
+  | "funded"
+  | "delivery_pending"
+  | "delivered"
+  | "reconciled"
+  | "funding_failed"
+  | "delivery_failed"
+  | "refunded"
+  | "cancelled";
 
 const transitions: Record<SettlementState, readonly SettlementState[]> = {
   draft: ["quoting", "cancelled"],
@@ -356,12 +456,20 @@ const transitions: Record<SettlementState, readonly SettlementState[]> = {
   cancelled: [],
 };
 
-export function advanceSettlement(current: SettlementState, next: SettlementState): SettlementState {
-  if (!transitions[current].includes(next)) throw new Error(`Invalid settlement transition: ${current} -> ${next}`);
+export function advanceSettlement(
+  current: SettlementState,
+  next: SettlementState,
+): SettlementState {
+  if (!transitions[current].includes(next))
+    throw new Error(`Invalid settlement transition: ${current} -> ${next}`);
   return next;
 }
 
-export function idempotencyKey(settlementId: string, operation: string, attempt: number): string {
+export function idempotencyKey(
+  settlementId: string,
+  operation: string,
+  attempt: number,
+): string {
   return `${settlementId}:${operation}:${attempt}`;
 }
 ```
@@ -384,6 +492,7 @@ git commit -m "feat: add settlement lifecycle"
 ### Task 4: Expose quote and settlement APIs
 
 **Files:**
+
 - Create: `src/app/api/quotes/route.test.ts`
 - Create: `src/app/api/quotes/route.ts`
 - Create: `src/app/api/settlements/route.test.ts`
@@ -396,11 +505,17 @@ import { expect, test } from "vitest";
 import { POST } from "./route";
 
 test("returns one selected route and alternatives", async () => {
-  const response = await POST(new Request("http://localhost/api/quotes", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ amountUsd: "25000.00", deliveryCurrency: "MXN", fundingRail: "ach" }),
-  }));
+  const response = await POST(
+    new Request("http://localhost/api/quotes", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        amountUsd: "25000.00",
+        deliveryCurrency: "MXN",
+        fundingRail: "ach",
+      }),
+    }),
+  );
   const body = await response.json();
   expect(response.status).toBe(200);
   expect(body.selected.providerName).toBeTruthy();
@@ -438,6 +553,7 @@ git commit -m "feat: add settlement routing APIs"
 ### Task 5: Build the buyer command center and settlement workflow
 
 **Files:**
+
 - Create: `src/components/CommandCenter.tsx`
 - Create: `src/components/SettlementComposer.tsx`
 - Create: `src/components/SettlementReceipt.tsx`
@@ -484,6 +600,7 @@ git commit -m "feat: build settlement buyer experience"
 ### Task 6: Build operator and developer evidence
 
 **Files:**
+
 - Create: `src/app/policies/page.tsx`
 - Create: `src/app/providers/page.tsx`
 - Create: `src/app/developers/page.tsx`
@@ -525,6 +642,7 @@ git commit -m "feat: complete settlement marketplace experience"
 ### Task 7: Verify the core router story
 
 **Files:**
+
 - Modify only if verification finds an issue
 
 - [ ] **Step 1: Run the complete automated gate**

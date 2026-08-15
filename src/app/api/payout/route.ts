@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { enforceRateLimit, rejectCrossOriginMutation } from "@/lib/api-guard";
 import { format } from "@/lib/stablecoin";
 import { compareToBaseline, quotePayout } from "@/lib/payout";
 import { getMarketSnapshot } from "@/lib/feeds";
@@ -17,9 +18,21 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
+  const rejected =
+    rejectCrossOriginMutation(req) ??
+    (await enforceRateLimit(req, "payout", 60));
+  if (rejected) return rejected;
   if (isLiveKey()) {
     return NextResponse.json(
       { error: "Refusing to run against a live key. Use a test-mode key." },
+      { status: 400 },
+    );
+  }
+
+  const idempotencyKey = req.headers.get("idempotency-key");
+  if (!idempotencyKey || !/^[a-zA-Z0-9:_-]{8,200}$/.test(idempotencyKey)) {
+    return NextResponse.json(
+      { error: "A valid idempotency-key header is required" },
       { status: 400 },
     );
   }
@@ -58,24 +71,27 @@ export async function POST(req: Request) {
   try {
     // A real Stripe object in test mode: a USDC (pay-with-crypto) PaymentIntent
     // representing the settlement leg. Amount is the gross, in integer cents.
-    const intent = await getStripe().paymentIntents.create({
-      amount: Number(quote.gross.baseUnits),
-      currency: "usd",
-      payment_method_types: ["crypto"],
-      description: `Stablecoin payout settlement → ${parsed.destinationCurrency}`,
-      metadata: {
-        product: "stablecoin-payouts-demo",
-        gross_usd: format(quote.gross),
-        settled_usdc: format(quote.settledUsdc),
-        platform_fee_usdc: format(quote.platformFee),
-        fx_spread_usdc: format(quote.fxSpread),
-        network_fee_usdc: format(quote.networkFee),
-        net_usdc: format(quote.net),
-        effective_cost_bps: String(quote.effectiveCostBps),
-        destination_currency: parsed.destinationCurrency,
-        rail: parsed.instant ? "instant" : "batched",
+    const intent = await getStripe().paymentIntents.create(
+      {
+        amount: Number(quote.gross.baseUnits),
+        currency: "usd",
+        payment_method_types: ["crypto"],
+        description: `Stablecoin payout settlement → ${parsed.destinationCurrency}`,
+        metadata: {
+          product: "stablecoin-payouts-demo",
+          gross_usd: format(quote.gross),
+          settled_usdc: format(quote.settledUsdc),
+          platform_fee_usdc: format(quote.platformFee),
+          fx_spread_usdc: format(quote.fxSpread),
+          network_fee_usdc: format(quote.networkFee),
+          net_usdc: format(quote.net),
+          effective_cost_bps: String(quote.effectiveCostBps),
+          destination_currency: parsed.destinationCurrency,
+          rail: parsed.instant ? "instant" : "batched",
+        },
       },
-    });
+      { idempotencyKey },
+    );
 
     return NextResponse.json({
       quote: {

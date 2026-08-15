@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { enforceRateLimit, rejectCrossOriginMutation } from "@/lib/api-guard";
 import { PROVIDERS } from "@/lib/marketplace/providers";
 import { observeRequest } from "@/lib/observability";
 import { getStripe } from "@/lib/stripe";
@@ -19,6 +20,10 @@ export function POST(request: Request) {
 }
 
 async function handlePost(request: Request) {
+  const rejected =
+    rejectCrossOriginMutation(request) ??
+    (await enforceRateLimit(request, "stripe-providers", 10));
+  if (rejected) return rejected;
   let body: z.infer<typeof Body>;
   try {
     body = Body.parse(await request.json());

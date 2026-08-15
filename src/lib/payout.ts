@@ -18,7 +18,11 @@ const DEFAULT_NETWORK_FEE_USD = 0.01;
 /** Baseline rails we compare against (the status quo this displaces). */
 export const BASELINES = {
   ach: { label: "ACH", feeUsd: usd("0.25"), settlementSeconds: 2 * 86_400 },
-  wire: { label: "Domestic wire", feeUsd: usd("25.00"), settlementSeconds: 86_400 },
+  wire: {
+    label: "Domestic wire",
+    feeUsd: usd("25.00"),
+    settlementSeconds: 86_400,
+  },
   intlWire: {
     label: "International wire",
     feeUsd: usd("45.00"),
@@ -83,7 +87,8 @@ function usdcFromUsd(amountUsd: number): Money {
 
 /** Produce a fully-itemized payout quote. Pure; never mutates inputs. */
 export function quotePayout(input: PayoutInput): PayoutQuote {
-  const pegUsd = input.live?.pegUsd && input.live.pegUsd > 0 ? input.live.pegUsd : 1;
+  const pegUsd =
+    input.live?.pegUsd && input.live.pegUsd > 0 ? input.live.pegUsd : 1;
   const networkFeeUsd = input.live?.networkFeeUsd ?? DEFAULT_NETWORK_FEE_USD;
 
   const gross = usd(input.amountUsd);

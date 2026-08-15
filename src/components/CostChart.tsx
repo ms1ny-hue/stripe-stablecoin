@@ -54,16 +54,31 @@ export function CostChart() {
   const rails: Rail[] = [
     { name: "International wire", cost: 345, time: "1–3 days" },
     { name: "Card / PSP payout", cost: 215, time: "1–2 days" },
-    { name: "Stablecoin payout", cost: stableCost, time: "~5 seconds", accent: true, live: true },
+    {
+      name: "Stablecoin payout",
+      cost: stableCost,
+      time: "~5 seconds",
+      accent: true,
+      live: true,
+    },
   ];
   const max = Math.max(...rails.map((r) => r.cost));
   const cheaper = (345 / stableCost).toFixed(1);
 
   return (
     <div ref={ref} className="card" style={{ padding: "1.4rem 1.5rem" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12 }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "baseline",
+          gap: 12,
+        }}
+      >
         <div className="label">All-in cost · $10,000 cross-border payout</div>
-        <div className="label" style={{ color: "var(--pos)" }}>● live gas</div>
+        <div className="label" style={{ color: "var(--pos)" }}>
+          ● live gas
+        </div>
       </div>
 
       <div style={{ display: "grid", gap: "0.95rem", marginTop: "1.3rem" }}>
@@ -71,16 +86,51 @@ export function CostChart() {
           const pct = armed ? (r.cost / max) * 100 : 0;
           return (
             <div key={r.name}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-                <span style={{ fontSize: "0.88rem", color: r.accent ? "var(--text)" : "var(--text-2)", fontWeight: r.accent ? 600 : 400 }}>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "baseline",
+                  marginBottom: 6,
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: "0.88rem",
+                    color: r.accent ? "var(--text)" : "var(--text-2)",
+                    fontWeight: r.accent ? 600 : 400,
+                  }}
+                >
                   {r.name}
-                  <span className="label" style={{ marginLeft: 8, color: "var(--text-3)" }}>{r.time}</span>
+                  <span
+                    className="label"
+                    style={{ marginLeft: 8, color: "var(--text-3)" }}
+                  >
+                    {r.time}
+                  </span>
                 </span>
-                <span className="num" style={{ fontSize: "0.95rem", color: r.accent ? "var(--iris-bright)" : "var(--text-2)" }}>
-                  $<Tween value={armed ? r.cost : 0} format={(n) => n.toFixed(2)} />
+                <span
+                  className="num"
+                  style={{
+                    fontSize: "0.95rem",
+                    color: r.accent ? "var(--iris-bright)" : "var(--text-2)",
+                  }}
+                >
+                  $
+                  <Tween
+                    value={armed ? r.cost : 0}
+                    format={(n) => n.toFixed(2)}
+                  />
                 </span>
               </div>
-              <div style={{ height: 10, borderRadius: 99, background: "var(--bg-2)", overflow: "hidden" }}>
+              <div
+                style={{
+                  height: 10,
+                  borderRadius: 99,
+                  background: "var(--bg-2)",
+                  overflow: "hidden",
+                }}
+              >
                 <div
                   style={{
                     height: "100%",
@@ -90,7 +140,9 @@ export function CostChart() {
                       ? "linear-gradient(90deg, var(--iris), var(--teal))"
                       : "var(--line-2)",
                     transition: `width 1.1s var(--ease) ${i * 120}ms`,
-                    boxShadow: r.accent ? "0 0 20px -2px rgba(110,121,214,0.6)" : "none",
+                    boxShadow: r.accent
+                      ? "0 0 20px -2px rgba(110,121,214,0.6)"
+                      : "none",
                   }}
                 />
               </div>
@@ -99,7 +151,16 @@ export function CostChart() {
         })}
       </div>
 
-      <div style={{ marginTop: "1.3rem", paddingTop: "1.1rem", borderTop: "1px solid var(--line)", display: "flex", gap: "1.5rem", flexWrap: "wrap" }}>
+      <div
+        style={{
+          marginTop: "1.3rem",
+          paddingTop: "1.1rem",
+          borderTop: "1px solid var(--line)",
+          display: "flex",
+          gap: "1.5rem",
+          flexWrap: "wrap",
+        }}
+      >
         <Figure value={`${cheaper}×`} label="cheaper than a wire" accent />
         <Figure value="seconds" label="not days to settle" />
         <Figure value="100%" label="itemized, no hidden FX" />
@@ -108,11 +169,31 @@ export function CostChart() {
   );
 }
 
-function Figure({ value, label, accent }: { value: string; label: string; accent?: boolean }) {
+function Figure({
+  value,
+  label,
+  accent,
+}: {
+  value: string;
+  label: string;
+  accent?: boolean;
+}) {
   return (
     <div>
-      <div className="num" style={{ fontSize: "1.4rem", color: accent ? "var(--iris-bright)" : "var(--text)" }}>{value}</div>
-      <div style={{ fontSize: "0.78rem", color: "var(--text-3)", marginTop: 2 }}>{label}</div>
+      <div
+        className="num"
+        style={{
+          fontSize: "1.4rem",
+          color: accent ? "var(--iris-bright)" : "var(--text)",
+        }}
+      >
+        {value}
+      </div>
+      <div
+        style={{ fontSize: "0.78rem", color: "var(--text-3)", marginTop: 2 }}
+      >
+        {label}
+      </div>
     </div>
   );
 }

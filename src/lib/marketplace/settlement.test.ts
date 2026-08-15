@@ -21,9 +21,7 @@ describe("settlement lifecycle", () => {
   });
 
   test("builds deterministic mutation keys", () => {
-    expect(idempotencyKey("set_demo", "fund", 1)).toBe(
-      "set_demo:fund:1",
-    );
+    expect(idempotencyKey("set_demo", "fund", 1)).toBe("set_demo:fund:1");
   });
 
   test("builds a reconciled demo receipt with an immutable timeline", () => {

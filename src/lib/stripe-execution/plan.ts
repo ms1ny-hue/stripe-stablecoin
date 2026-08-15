@@ -12,7 +12,7 @@ export interface FundingSessionPlan {
 export interface FundingSessionPlanInput {
   readonly quote: ProviderQuote;
   readonly buyerEmail: string;
-  readonly connectedAccountId: string;
+  readonly connectedAccountId?: string;
   readonly origin: string;
 }
 
@@ -20,7 +20,10 @@ export function buildFundingSessionPlan(
   input: FundingSessionPlanInput,
 ): FundingSessionPlan {
   const origin = safeOrigin(input.origin);
-  if (!input.connectedAccountId.startsWith("acct_")) {
+  if (
+    input.connectedAccountId &&
+    !input.connectedAccountId.startsWith("acct_")
+  ) {
     throw new Error("A connected provider Account is required");
   }
   if (
@@ -64,7 +67,9 @@ export function buildFundingSessionPlan(
         },
       ],
       payment_intent_data: {
-        application_fee_amount: safeNumber(input.quote.platformFeeUsdCents),
+        application_fee_amount: input.connectedAccountId
+          ? safeNumber(input.quote.platformFeeUsdCents)
+          : undefined,
         setup_future_usage: isAch ? "off_session" : undefined,
         metadata: metadata(input.quote),
       },
@@ -73,12 +78,18 @@ export function buildFundingSessionPlan(
       cancel_url: `${origin}/settlements/new?funding=cancelled`,
     } satisfies Stripe.Checkout.SessionCreateParams,
     options: {
-      stripeAccount: input.connectedAccountId,
+      ...(input.connectedAccountId
+        ? { stripeAccount: input.connectedAccountId }
+        : {}),
       idempotencyKey: `fund:${input.quote.id}:1`,
     } satisfies Stripe.RequestOptions,
-    services: isAch
-      ? ["connect", "checkout", "financial_connections", "radar"]
-      : ["connect", "checkout", "crypto", "radar"],
+    services: input.connectedAccountId
+      ? isAch
+        ? ["connect", "checkout", "financial_connections", "radar"]
+        : ["connect", "checkout", "crypto", "radar"]
+      : isAch
+        ? ["platform_payments", "checkout", "financial_connections", "radar"]
+        : ["platform_payments", "checkout", "crypto", "radar"],
   });
 }
 
@@ -87,6 +98,7 @@ export interface SubscriptionSessionPlanInput {
   readonly buyerReference: string;
   readonly priceId: string;
   readonly origin: string;
+  readonly automaticTaxEnabled?: boolean;
 }
 
 export function buildSubscriptionSessionPlan(
@@ -102,7 +114,7 @@ export function buildSubscriptionSessionPlan(
       customer_email: input.buyerEmail,
       client_reference_id: input.buyerReference,
       billing_address_collection: "required" as const,
-      automatic_tax: { enabled: true },
+      automatic_tax: { enabled: input.automaticTaxEnabled ?? true },
       allow_promotion_codes: true,
       line_items: [{ price: input.priceId, quantity: 1 }],
       subscription_data: {
@@ -117,7 +129,10 @@ export function buildSubscriptionSessionPlan(
     options: {
       idempotencyKey: `subscribe:${input.buyerReference}:1`,
     } satisfies Stripe.RequestOptions,
-    services: ["billing", "checkout", "tax", "radar"] as const,
+    services:
+      input.automaticTaxEnabled === false
+        ? (["billing", "checkout", "radar"] as const)
+        : (["billing", "checkout", "tax", "radar"] as const),
   });
 }
 

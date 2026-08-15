@@ -57,9 +57,7 @@ export function quoteProviders(
       provider.supportedFundingRails.includes(request.fundingRail),
     )
     .filter((provider) =>
-      provider.supportedDeliveryCurrencies.includes(
-        request.deliveryCurrency,
-      ),
+      provider.supportedDeliveryCurrencies.includes(request.deliveryCurrency),
     )
     .filter(
       (provider) =>
@@ -69,10 +67,7 @@ export function quoteProviders(
     .map((provider) => createQuote(provider, request));
 }
 
-function createQuote(
-  provider: Provider,
-  request: QuoteRequest,
-): ProviderQuote {
+function createQuote(provider: Provider, request: QuoteRequest): ProviderQuote {
   const variableFee =
     (request.amountUsdCents * BigInt(provider.feeBps)) / 10_000n;
   const providerFeeUsdCents = variableFee + provider.fixedFeeUsdCents;
@@ -92,9 +87,7 @@ function createQuote(
     request.deliveryCurrency === "MXN"
       ? BigInt(Math.round(Number(netUsdCents) * request.market.usdMxn))
       : BigInt(
-          Math.round(
-            (Number(netUsdCents) * 10_000) / request.market.usdcUsd,
-          ),
+          Math.round((Number(netUsdCents) * 10_000) / request.market.usdcUsd),
         );
   const totalCostBps = Number(
     (totalCostUsdCents * 10_000n) / request.amountUsdCents,

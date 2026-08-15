@@ -1,15 +1,11 @@
 import type Stripe from "stripe";
 import { NextResponse } from "next/server";
-import {
-  EventReplayGuard,
-  mapStripeEvent,
-} from "@/lib/stripe-execution/events";
+import { mapStripeEvent } from "@/lib/stripe-execution/events";
 import { observeRequest } from "@/lib/observability";
+import { claimStripeEvent } from "@/lib/storage/durable-store";
 import { getStripe } from "@/lib/stripe";
 
 export const runtime = "nodejs";
-
-const replayGuard = new EventReplayGuard();
 
 export function POST(request: Request) {
   return observeRequest("/api/webhooks/stripe", request, () =>
@@ -41,7 +37,7 @@ async function handlePost(request: Request) {
     );
   }
 
-  if (!replayGuard.accept(event.id)) {
+  if (!(await claimStripeEvent(event.id, event.type))) {
     return NextResponse.json({ received: true, replayed: true });
   }
   const action = mapStripeEvent(event);

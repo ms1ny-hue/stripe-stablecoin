@@ -1,8 +1,5 @@
 export type StripeServiceStatus =
-  | "sandbox connected"
-  | "adapter ready"
-  | "connect blocked"
-  | "preview gated";
+  "sandbox connected" | "adapter ready" | "connect blocked" | "preview gated";
 
 export interface StripeService {
   name: string;

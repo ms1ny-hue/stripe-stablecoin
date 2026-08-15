@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getStoredQuote } from "@/lib/marketplace/quote-store";
+import { enforceRateLimit, rejectCrossOriginMutation } from "@/lib/api-guard";
+import { loadQuote } from "@/lib/marketplace/quote-store";
 import { observeRequest } from "@/lib/observability";
 import { buildFundingSessionPlan } from "@/lib/stripe-execution/plan";
 import { dashboardUrl, getStripe, providerAccountId } from "@/lib/stripe";
@@ -19,6 +20,10 @@ export function POST(request: Request) {
 }
 
 async function handlePost(request: Request) {
+  const rejected =
+    rejectCrossOriginMutation(request) ??
+    (await enforceRateLimit(request, "stripe-funding", 20));
+  if (rejected) return rejected;
   let body: z.infer<typeof Body>;
   try {
     body = Body.parse(await request.json());
@@ -29,7 +34,7 @@ async function handlePost(request: Request) {
     );
   }
 
-  const stored = getStoredQuote(body.quoteId);
+  const stored = await loadQuote(body.quoteId);
   if (!stored) {
     return NextResponse.json({ error: "Unknown quote" }, { status: 404 });
   }
@@ -37,16 +42,6 @@ async function handlePost(request: Request) {
     return NextResponse.json({ error: "Quote expired" }, { status: 410 });
   }
   const connectedAccountId = providerAccountId(stored.quote.providerId);
-  if (!connectedAccountId) {
-    return NextResponse.json(
-      {
-        error: "Provider Stripe account is not configured",
-        providerId: stored.quote.providerId,
-        providerMode: "simulated",
-      },
-      { status: 503 },
-    );
-  }
 
   try {
     const plan = buildFundingSessionPlan({
@@ -67,7 +62,10 @@ async function handlePost(request: Request) {
         status: session.status,
         livemode: session.livemode,
         services: plan.services,
-        dashboardUrl: dashboardUrl(`connect/accounts/${connectedAccountId}`),
+        providerMode: connectedAccountId ? "connect" : "platform_test",
+        dashboardUrl: connectedAccountId
+          ? dashboardUrl(`connect/accounts/${connectedAccountId}`)
+          : dashboardUrl(`checkout/sessions/${session.id}`),
       },
       { status: 201 },
     );

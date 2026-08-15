@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { enforceRateLimit, rejectCrossOriginMutation } from "@/lib/api-guard";
 import { getMarketSnapshot } from "@/lib/feeds";
 import { DEFAULT_ROUTING_POLICY } from "@/lib/marketplace/demo";
 import { quoteProviders } from "@/lib/marketplace/providers";
-import { storeQuote } from "@/lib/marketplace/quote-store";
+import { persistQuote } from "@/lib/marketplace/quote-store";
 import { selectRoute } from "@/lib/marketplace/routing";
 import type { ProviderQuote } from "@/lib/marketplace/types";
 import { observeRequest } from "@/lib/observability";
@@ -29,6 +30,10 @@ export function POST(request: Request) {
 }
 
 async function handlePost(request: Request) {
+  const rejected =
+    rejectCrossOriginMutation(request) ??
+    (await enforceRateLimit(request, "quotes", 120));
+  if (rejected) return rejected;
   const parsed = await parseRequest(request);
   if (!parsed.success) return parsed.response;
 
@@ -59,7 +64,7 @@ async function handlePost(request: Request) {
         ? "live"
         : "fallback";
 
-    storeQuote({
+    await persistQuote({
       quote: decision.selected,
       invoiceReference: parsed.data.invoiceReference,
       supplierName: parsed.data.supplierName,

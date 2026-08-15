@@ -5,6 +5,7 @@ import {
 } from "@/components/SettlementReceipt";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { DEMO_SETTLEMENT_BY_ID } from "@/lib/marketplace/demo";
+import { loadReceipt } from "@/lib/marketplace/receipt-store";
 
 export const metadata: Metadata = {
   title: "Settlement receipt — ROUTE/USDC",
@@ -18,16 +19,19 @@ export default async function SettlementPage({
 }) {
   const { id } = await params;
   const demo = DEMO_SETTLEMENT_BY_ID.get(id);
-  const initial: ReceiptData | undefined = demo
-    ? {
-        ...demo,
-        amountUsdCents: demo.amountUsdCents.toString(),
-        deliveredAmountMinor: demo.deliveredAmountMinor.toString(),
-        totalCostUsdCents: demo.totalCostUsdCents.toString(),
-        auditReferences: [...demo.auditReferences],
-        timeline: [...demo.timeline],
-      }
-    : undefined;
+  const persisted = await loadReceipt<ReceiptData>(id);
+  const initial: ReceiptData | undefined =
+    persisted ??
+    (demo
+      ? {
+          ...demo,
+          amountUsdCents: demo.amountUsdCents.toString(),
+          deliveredAmountMinor: demo.deliveredAmountMinor.toString(),
+          totalCostUsdCents: demo.totalCostUsdCents.toString(),
+          auditReferences: [...demo.auditReferences],
+          timeline: [...demo.timeline],
+        }
+      : undefined);
   return (
     <>
       <SiteHeader />

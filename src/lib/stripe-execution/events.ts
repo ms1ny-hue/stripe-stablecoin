@@ -43,8 +43,7 @@ export class EventReplayGuard {
     this.#processed.add(eventId);
     while (this.#processed.size > this.#maxEntries) {
       const oldestEventId = this.#processed.values().next().value as
-        | string
-        | undefined;
+        string | undefined;
       if (!oldestEventId) break;
       this.#processed.delete(oldestEventId);
     }

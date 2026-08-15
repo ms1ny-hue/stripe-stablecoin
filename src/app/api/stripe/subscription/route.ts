@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { enforceRateLimit, rejectCrossOriginMutation } from "@/lib/api-guard";
 import { observeRequest } from "@/lib/observability";
 import { buildSubscriptionSessionPlan } from "@/lib/stripe-execution/plan";
 import { dashboardUrl, getStripe } from "@/lib/stripe";
@@ -18,6 +19,10 @@ export function POST(request: Request) {
 }
 
 async function handlePost(request: Request) {
+  const rejected =
+    rejectCrossOriginMutation(request) ??
+    (await enforceRateLimit(request, "stripe-subscription", 20));
+  if (rejected) return rejected;
   let body: z.infer<typeof Body>;
   try {
     body = Body.parse(await request.json());
@@ -41,6 +46,7 @@ async function handlePost(request: Request) {
       ...body,
       priceId,
       origin: new URL(request.url).origin,
+      automaticTaxEnabled: process.env.STRIPE_AUTOMATIC_TAX_ENABLED === "true",
     });
     const session = await getStripe().checkout.sessions.create(
       plan.params,
@@ -52,6 +58,10 @@ async function handlePost(request: Request) {
         url: session.url,
         livemode: session.livemode,
         services: plan.services,
+        taxMode:
+          process.env.STRIPE_AUTOMATIC_TAX_ENABLED === "true"
+            ? "automatic"
+            : "disabled_until_configured",
         dashboardUrl: dashboardUrl(`subscriptions`),
       },
       { status: 201 },
