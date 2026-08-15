@@ -25,13 +25,12 @@ export function SettlementReceipt({ settlementId, initial }: { settlementId: str
   const [receipt, setReceipt] = useState<ReceiptData | undefined>(initial);
 
   useEffect(() => {
-    if (receipt) return;
     const frame = requestAnimationFrame(() => {
       const stored = sessionStorage.getItem(`route-receipt:${settlementId}`);
       if (stored) setReceipt(JSON.parse(stored) as ReceiptData);
     });
     return () => cancelAnimationFrame(frame);
-  }, [receipt, settlementId]);
+  }, [settlementId]);
 
   if (!receipt) {
     return <div className="card empty-state"><p>Receipt not found in this browser session.</p></div>;

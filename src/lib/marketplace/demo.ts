@@ -21,7 +21,7 @@ export const DEMO_MARKET: MarketInput = Object.freeze({
 
 export const DEFAULT_ROUTING_POLICY: RoutingPolicy = Object.freeze({
   maxTotalCostBps: 100,
-  maxSettlementSeconds: 300,
+  maxSettlementSeconds: 60,
   minReliabilityBps: 9_950,
   allowedFundingRails: ["ach", "usdc"] as const,
   allowedDeliveryCurrencies: ["MXN", "USDC"] as const,

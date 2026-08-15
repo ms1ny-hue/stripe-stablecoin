@@ -120,10 +120,9 @@ function money(cents: string): string {
 
 function minorAmount(amount: string, currency: "MXN" | "USDC"): string {
   const divisor = currency === "MXN" ? 100 : 1_000_000;
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: currency === "MXN" ? "MXN" : "USD",
+  const value = Number(amount) / divisor;
+  return `${currency === "MXN" ? "MX$" : "USDC "}${value.toLocaleString("en-US", {
     minimumFractionDigits: currency === "USDC" ? 2 : 2,
     maximumFractionDigits: currency === "USDC" ? 6 : 2,
-  }).format(Number(amount) / divisor).replace("$", currency === "USDC" ? "USDC " : "MX$");
+  })}`;
 }
